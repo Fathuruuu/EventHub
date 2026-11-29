@@ -73,36 +73,12 @@
   }
 
   function triggerPreloader(message, duration, onComplete) {
-    duration = duration || 800;
     var preloader = document.getElementById('app-preloader');
-    var statusText = document.getElementById('preloader-status');
-    var progressBar = document.getElementById('preloader-progress-bar');
-
-    if (!preloader) {
-      if (onComplete) onComplete();
-      return;
-    }
-
-    if (statusText) statusText.textContent = message || 'Memuat...';
-    if (progressBar) {
-      progressBar.style.transition = 'none';
-      progressBar.style.width = '0%';
-      setTimeout(function() {
-        progressBar.style.transition = 'width ' + (duration / 1000) + 's ease';
-        progressBar.style.width = '100%';
-      }, 30);
-    }
-
-    preloader.style.display = 'flex';
-    preloader.classList.remove('fade-out');
-
-    setTimeout(function() {
+    if (preloader) {
+      preloader.style.display = 'none';
       preloader.classList.add('fade-out');
-      setTimeout(function() {
-        preloader.style.display = 'none';
-      }, 450);
-      if (onComplete) onComplete();
-    }, duration);
+    }
+    if (onComplete) onComplete();
   }
 
   var Icons = {
@@ -172,7 +148,7 @@
     App.routeParam = param || null;
 
     EventHub.renderApp();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }
 
   function renderHeader() {

@@ -57,7 +57,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto !important;
   font-family: var(--font-main);
   background-color: var(--bg-main);
   color: var(--text-main);
@@ -359,9 +359,10 @@ main#app-root {
 }
 
 .view-animated {
-  animation: none;
-  opacity: 1;
-  transform: none;
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
 }
 
 @keyframes fadeSlideUp {
@@ -413,7 +414,7 @@ main#app-root {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
-  transform: scale(1.04) !important;
+  transform: none !important;
 }
 
 .preloader-content {
@@ -424,12 +425,12 @@ main#app-root {
   padding: 30px;
   max-width: 420px;
   width: 90%;
-  animation: preloaderContentPop 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: none !important;
 }
 
 @keyframes preloaderContentPop {
-  0% { opacity: 0; transform: scale(0.92) translateY(12px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: none; }
 }
 
 .preloader-logo-ring {
@@ -794,7 +795,7 @@ textarea.form-control {
   gap: 12px;
   font-size: 0.9rem;
   font-weight: 600;
-  animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: toastFadeIn 0.2s ease;
   min-width: 280px;
   max-width: 420px;
 }
@@ -804,8 +805,13 @@ textarea.form-control {
 .toast-item.toast-warning { border-left-color: #f59e0b; }
 
 @keyframes toastSlideIn {
-  0% { transform: translateX(100%); opacity: 0; }
-  100% { transform: translateX(0); opacity: 1; }
+  0% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+@keyframes toastFadeIn {
+  0% { transform: none; opacity: 0; }
+  100% { transform: none; opacity: 1; }
 }
 
 .radar-ping {
@@ -1583,7 +1589,7 @@ main#app-root {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: none !important;
 }
 @media (max-width: 768px) {
   .pwa-install-banner {
@@ -1698,8 +1704,23 @@ main#app-root {
   line-height: 1.5;
 }
 @keyframes slideUpFade {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: none; }
+  to { opacity: 1; transform: none; }
+}
+
+/* Hilangkan seluruh transisi slide pada mobile (Android / iOS) */
+@media (max-width: 1024px) {
+  html, body {
+    scroll-behavior: auto !important;
+  }
+  .view-animated,
+  .modal-sheet,
+  #app-root,
+  #app-root > * {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* Sembunyikan tombol pasang app & banner jika aplikasi sudah terinstall / standalone mode / Capacitor */

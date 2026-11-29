@@ -876,6 +876,13 @@
       renderApp();
     },
 
+    setLayoutMode: function(mode) {
+      if (Sound) Sound.playClick();
+      App.layoutMode = mode === 'list' ? 'list' : 'grid';
+      try { localStorage.setItem('eh_layout_mode', App.layoutMode); } catch (e) {}
+      renderApp();
+    },
+
     resetFilters: function() {
       App.searchQuery = '';
       App.selectedCategory = 'Semua';

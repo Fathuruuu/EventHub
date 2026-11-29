@@ -106,7 +106,8 @@
               '</select>',
             '</div>',
 
-            '<div class="category-pills">'
+            '<div class="filter-bottom-row">',
+              '<div class="category-pills">'
       ];
 
       var catLabels = {
@@ -125,11 +126,22 @@
         );
       });
 
+      var isListLayout = App.layoutMode === 'list';
+
       html.push(
+              '</div>',
+              '<div class="layout-toggle-group" role="group" aria-label="Pilih Mode Tampilan">',
+                '<button type="button" class="layout-toggle-btn ' + (!isListLayout ? 'active' : '') + '" onclick="EventHub.setLayoutMode(\'grid\')" title="Tampilan Grid">',
+                  '<span>⊞</span> Grid',
+                '</button>',
+                '<button type="button" class="layout-toggle-btn ' + (isListLayout ? 'active' : '') + '" onclick="EventHub.setLayoutMode(\'list\')" title="Tampilan List">',
+                  '<span>☰</span> List',
+                '</button>',
+              '</div>',
             '</div>',
           '</div>',
 
-          '<div class="events-grid">'
+          '<div class="events-grid ' + (isListLayout ? 'layout-list' : '') + '">'
       );
 
       if (events.length === 0) {

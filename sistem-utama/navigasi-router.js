@@ -13,6 +13,7 @@
     searchQuery: '',
     selectedCategory: 'Semua',
     maxPrice: '',
+    layoutMode: (function() { try { return localStorage.getItem('eh_layout_mode') || 'grid'; } catch (e) { return 'grid'; } })(),
     pendingEventId: null,
     authNotice: null,
 

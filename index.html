@@ -8,13 +8,13 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <!-- PWA & Mobile Web App Manifest for Android & iOS -->
   <link rel="manifest" href="manifest.json?v=6.1">
-  <meta name="theme-color" content="#090d16">
+  <meta name="theme-color" content="#09090b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="EventHub">
   <meta name="application-name" content="EventHub">
-  <meta name="msapplication-TileColor" content="#090d16">
+  <meta name="msapplication-TileColor" content="#09090b">
   <meta name="msapplication-TileImage" content="assets/icon-192.png">
   <meta name="msapplication-tap-highlight" content="no">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -48,8 +48,8 @@
   <link rel="stylesheet" href="panel-admin/dashboard-admin.css?v=8.0">
 </head>
 <body>
-  <!-- App Splash & Transition Preloader Screen -->
-  <div id="app-preloader" class="app-preloader">
+  <!-- App Splash & Transition Preloader Screen (Disabled so UI loads directly without intro slide) -->
+  <div id="app-preloader" class="app-preloader fade-out" style="display:none !important">
     <div class="preloader-content">
       <div class="preloader-logo-ring">
         <div class="preloader-ring-spin"></div>
@@ -60,49 +60,17 @@
       <div class="preloader-brand">
         Event<span class="highlight">Hub</span> <span class="badge">PRO v2.0</span>
       </div>
-      <p id="preloader-status" class="preloader-text">Menyiapkan sistem tiket event...</p>
+      <p id="preloader-status" class="preloader-text">Sistem siap!</p>
       <div class="preloader-progress-track">
-        <div id="preloader-progress-bar" class="preloader-progress-fill"></div>
-      </div>
-      <div class="preloader-dots">
-        <span></span><span></span><span></span>
+        <div id="preloader-progress-bar" class="preloader-progress-fill" style="width:100%"></div>
       </div>
     </div>
   </div>
   <script>
-    (function() {
-      var pBar = document.getElementById('preloader-progress-bar');
-      var pText = document.getElementById('preloader-status');
+    window.dismissLoadingPage = function() {
       var pl = document.getElementById('app-preloader');
-      var pct = 15;
-      if (pBar) pBar.style.width = '15%';
-
-      var timer = setInterval(function() {
-        if (pct < 85) {
-          pct += Math.floor(Math.random() * 15) + 12;
-          if (pct > 85) pct = 85;
-          if (pBar) pBar.style.width = pct + '%';
-          if (pct > 45 && pText) pText.textContent = 'Menyiapkan katalog acara...';
-        }
-      }, 100);
-
-      window.dismissLoadingPage = function() {
-        clearInterval(timer);
-        if (pBar) pBar.style.width = '100%';
-        if (pText) pText.textContent = 'Sistem siap!';
-        setTimeout(function() {
-          if (pl) {
-            pl.classList.add('fade-out');
-            setTimeout(function() { pl.style.display = 'none'; }, 500);
-          }
-        }, 220);
-      };
-
-      // Failsafe: maksimal 1.4 detik jika offline / lambat
-      setTimeout(function() {
-        if (window.dismissLoadingPage) window.dismissLoadingPage();
-      }, 1400);
-    })();
+      if (pl) pl.style.display = 'none';
+    };
   </script>
 
   <!-- Ambient Moving Glowing Background -->
@@ -130,7 +98,7 @@
         <img src="assets/icon-192.png" alt="EventHub Icon" class="pwa-banner-img">
       </div>
       <div class="pwa-banner-text">
-        <b class="pwa-banner-title">Pasang Aplikasi EventHub</b>
+        <b class="pwa-banner-title">Pasang Aplikasi Event<span style="color:#facc15">Hub</span></b>
         <p class="pwa-banner-sub">Akses instan di layar utama, buka offline, & scanner QR lebih cepat.</p>
       </div>
     </div>

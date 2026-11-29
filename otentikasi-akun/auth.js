@@ -265,7 +265,7 @@
         '<div class="form-group">',
           '<div style="display:flex; justify-content:space-between; align-items:center">',
             '<label class="form-label" style="margin-bottom:0">Kata Sandi <span style="color:#f43f5e">*</span></label>',
-            (!isRegister ? '<a href="javascript:void(0)" onclick="EventAuth.openForgotPassword()" style="color:#818cf8; font-size:0.78rem; text-decoration:underline; font-weight:600">Lupa kata sandi?</a>' : ''),
+            (!isRegister ? '<a href="javascript:void(0)" onclick="EventAuth.openForgotPassword()" style="color:#facc15; font-size:0.78rem; text-decoration:underline; font-weight:600">Lupa kata sandi?</a>' : ''),
           '</div>',
           '<input class="form-control" id="auth-password" type="password" style="margin-top:6px" placeholder="Minimal 8 karakter (kombinasi huruf & angka)" onkeydown="if(event.key===\'Enter\') EventHub.submitAuth()">',
           (isRegister ? '<span class="auth-req-hint">Minimal 8 karakter dan wajib kombinasi huruf serta angka (contoh: Password123).</span>' : ''),
@@ -278,8 +278,8 @@
 
         '<div style="text-align:center; margin-top:16px; font-size:0.85rem; color:var(--text-muted)">',
           isRegister
-            ? 'Sudah punya akun? <a href="javascript:void(0)" style="color:#818cf8; font-weight:700" onclick="EventAuth.cancelToLogin()">Masuk di sini</a>'
-            : 'Belum punya akun? <a href="javascript:void(0)" style="color:#818cf8; font-weight:700" onclick="EventAuth.cancelToRegister()">Daftar Akun Baru</a>',
+            ? 'Sudah punya akun? <a href="javascript:void(0)" style="color:#facc15; font-weight:700" onclick="EventAuth.cancelToLogin()">Masuk di sini</a>'
+            : 'Belum punya akun? <a href="javascript:void(0)" style="color:#facc15; font-weight:700" onclick="EventAuth.cancelToRegister()">Daftar Akun Baru</a>',
         '</div>'
       );
 

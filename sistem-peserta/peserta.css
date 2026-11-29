@@ -188,13 +188,8 @@
 .category-pills {
   display: flex;
   gap: 8px;
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.category-pills::-webkit-scrollbar {
-  display: none;
 }
 
 .category-pill-btn {
@@ -593,8 +588,8 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #ec4899, #6366f1, transparent);
-  box-shadow: 0 0 12px #ec4899;
+  background: linear-gradient(90deg, transparent, #fde047, #facc15, transparent);
+  box-shadow: 0 0 14px #facc15;
   animation: laserSweep 2.2s infinite ease-in-out;
 }
 

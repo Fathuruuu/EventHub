@@ -92,7 +92,7 @@
               '</button>',
               '<button class="pos-nav-item ' + (currentAdminTab === 'messages' ? 'active' : '') + '" onclick="EventAdmin.setAdminTab(\'messages\')">',
                 '<span>💬</span> Pengawasan Pesan',
-                (Store.getAllMessagesForAdmin(user).length ? '<span class="pos-nav-badge" style="background:#6366f1">' + Store.getAllMessagesForAdmin(user).length + '</span>' : ''),
+                (Store.getAllMessagesForAdmin(user).length ? '<span class="pos-nav-badge" style="background:#facc15; color:#09090b; font-weight:800">' + Store.getAllMessagesForAdmin(user).length + '</span>' : ''),
               '</button>',
               '<button class="pos-nav-item ' + (currentAdminTab === 'subscriptions' ? 'active' : '') + '" onclick="EventAdmin.setAdminTab(\'subscriptions\')">',
                 '<span>👑</span> Pelanggan VIP & Paket',

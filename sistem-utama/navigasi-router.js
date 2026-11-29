@@ -235,7 +235,7 @@
         '</button>',
         '<button class="nav-link ' + (App.currentRoute === 'messages' ? 'active' : '') + '" onclick="EventHub.go(\'messages\')">',
           '<span>💬</span> ' + (window.EventI18n ? window.EventI18n.t('nav_messages', 'Pesan & Tanya') : 'Pesan & Tanya'),
-          userMsgs.length ? '<span class="nav-badge" style="background:#6366f1">' + userMsgs.length + '</span>' : '',
+          userMsgs.length ? '<span class="nav-badge" style="background:#facc15; color:#09090b; font-weight:800">' + userMsgs.length + '</span>' : '',
         '</button>',
         '<button class="nav-link ' + (App.currentRoute === 'profile' ? 'active' : '') + '" onclick="EventHub.go(\'profile\')">',
           '<span>👤</span> ' + (window.EventI18n ? window.EventI18n.t('nav_profile', 'Profil') : 'Profil'),

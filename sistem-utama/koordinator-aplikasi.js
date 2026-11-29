@@ -818,7 +818,7 @@
           '<button class="modal-close-btn" onclick="EventHub.closeModal()">✕</button>',
         '</div>',
         '<div style="padding:14px 0; text-align:center">',
-          '<div style="width:76px; height:76px; border-radius:20px; background:linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899); padding:3px; margin:0 auto 16px; box-shadow:0 8px 25px rgba(99,102,241,0.45)">',
+          '<div style="width:76px; height:76px; border-radius:20px; background:linear-gradient(135deg, #fde047, #facc15, #eab308); padding:3px; margin:0 auto 16px; box-shadow:0 8px 25px rgba(250,204,21,0.45)">',
             '<img src="assets/icon-192.png" alt="EventHub" style="width:100%; height:100%; border-radius:18px; object-fit:cover; display:block">',
           '</div>',
           '<h3 style="font-size:1.25rem; font-weight:800; color:#ffffff; margin-bottom:6px">Pasang di Layar Beranda Apple iOS</h3>',

@@ -35,8 +35,8 @@
   }
 
   var COLORS = [
-    '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e',
-    '#10b981', '#14b8a6', '#f59e0b', '#3b82f6', '#e11d48'
+    '#facc15', '#fde047', '#eab308', '#f59e0b',
+    '#fbbf24', '#ffffff', '#10b981', '#38bdf8'
   ];
 
   function Particle(x, y) {

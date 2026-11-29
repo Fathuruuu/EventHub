@@ -90,10 +90,10 @@
         methods.forEach(function(m) {
           var isSel = App.checkoutPaymentMethod === m.id;
           html.push(
-            '<div style="padding:14px; border-radius:var(--radius-md); border:1px solid ' + (isSel ? 'var(--primary)' : 'var(--border-glass)') + '; background:' + (isSel ? 'rgba(99,102,241,0.12)' : 'var(--bg-surface-elevated)') + '; cursor:pointer; transition:all var(--transition-fast)" onclick="EventHub.setPaymentMethod(\'' + m.id + '\')">',
+            '<div style="padding:14px; border-radius:var(--radius-md); border:1px solid ' + (isSel ? 'var(--primary)' : 'var(--border-glass)') + '; background:' + (isSel ? 'rgba(250,204,21,0.15)' : 'var(--bg-surface-elevated)') + '; cursor:pointer; transition:all var(--transition-fast)" onclick="EventHub.setPaymentMethod(\'' + m.id + '\')">',
               '<div style="display:flex; justify-content:space-between; align-items:center">',
                 '<b>' + m.name + '</b>',
-                isSel ? '<span style="color:#6366f1">●</span>' : '<span style="color:var(--text-dim)">○</span>',
+                isSel ? '<span style="color:#facc15">●</span>' : '<span style="color:var(--text-dim)">○</span>',
               '</div>',
               '<div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px">' + m.desc + '</div>',
             '</div>'

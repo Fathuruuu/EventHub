@@ -46,8 +46,8 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, #34d399, #6366f1, transparent);
-  box-shadow: 0 0 16px #34d399;
+  background: linear-gradient(90deg, transparent, #fde047, #facc15, transparent);
+  box-shadow: 0 0 16px #facc15;
   animation: laserScanDown 2s infinite ease-in-out;
 }
 

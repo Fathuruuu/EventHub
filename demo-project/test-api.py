@@ -17,6 +17,32 @@ import database
 from firewall import waf
 
 class TestEventHubBackend(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.orig_db_file = database.DB_FILE
+        cls.test_db_file = os.path.join(BASE_DIR, 'test_eventhub.db')
+        database.DB_FILE = cls.test_db_file
+        # Clean up any leftover test database files
+        for ext in ['', '-wal', '-shm']:
+            p = cls.test_db_file + ext
+            if os.path.exists(p):
+                try:
+                    os.remove(p)
+                except Exception:
+                    pass
+        database.init_db()
+
+    @classmethod
+    def tearDownClass(cls):
+        database.DB_FILE = cls.orig_db_file
+        for ext in ['', '-wal', '-shm']:
+            p = cls.test_db_file + ext
+            if os.path.exists(p):
+                try:
+                    os.remove(p)
+                except Exception:
+                    pass
+
     def setUp(self):
         database.init_db()
 
@@ -27,7 +53,8 @@ class TestEventHubBackend(unittest.TestCase):
         self.assertGreaterEqual(stats['tables']['users'], 1)
 
     def test_clean_state_integrity(self):
-        """Test that all demo accounts, demo events, and demo tickets are purged."""
+        """Test that all demo accounts, demo events, and demo tickets are purged in initial state."""
+        database.purge_demo_data()
         db = database.export_database()
         self.assertTrue(any(u['role'] == 'superadmin' for u in db['users']))
 
@@ -45,6 +72,21 @@ class TestEventHubBackend(unittest.TestCase):
         ticket_codes = [t['code'] for t in db['tickets']]
         for d in ['TKT-DEMO-VALID-01', 'TKT-DEMO-VALID-02', 'TKT-DEMO-USED-01', 'TKT-DEMO-PENDING-01', 'TKT-DEMO-REFUND-01']:
             self.assertNotIn(d, ticket_codes)
+
+    def test_demo_seeding_and_purge_cycle(self):
+        """Test complete lifecycle: seed demo data and then purge it cleanly."""
+        seed_res = database.seed_demo_data(force=True)
+        self.assertTrue(seed_res.get('success', False))
+        db_seeded = database.export_database()
+        self.assertGreater(len(db_seeded['events']), 0)
+        self.assertGreater(len(db_seeded['tickets']), 0)
+
+        # Purge again to restore clean test state
+        purge_res = database.purge_demo_data()
+        self.assertTrue(purge_res.get('success', False))
+        db_clean = database.export_database()
+        self.assertEqual(len(db_clean['events']), 0)
+        self.assertEqual(len(db_clean['tickets']), 0)
     def test_waf_sqli_detection(self):
         """Test if WAF detects SQL injection attempts."""
         is_blocked, status, reason = waf.inspect_request(

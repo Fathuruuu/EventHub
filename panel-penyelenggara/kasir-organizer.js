@@ -110,7 +110,7 @@
               '</button>',
               '<button class="pos-nav-item ' + (currentActiveTab === 'messages' ? 'active' : '') + '" onclick="EventOrganizer.setActiveTab(\'messages\')">',
                 '<span>💬</span> Pesan Peserta',
-                (Store.getOrganizerMessages(user.email).length ? '<span class="pos-nav-badge" style="background:#6366f1">' + Store.getOrganizerMessages(user.email).length + '</span>' : ''),
+                (Store.getOrganizerMessages(user.email).length ? '<span class="pos-nav-badge" style="background:#facc15; color:#09090b; font-weight:800">' + Store.getOrganizerMessages(user.email).length + '</span>' : ''),
               '</button>',
               '<button class="pos-nav-item" onclick="EventHub.openAddTierModal(\'' + currentEvent.id + '\')">',
                 '<span>🏷️</span> Tambah Kategori Tiket',

@@ -381,7 +381,8 @@
   }
   .pos-nav-group {
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 6px;
     padding-bottom: 4px;
   }
   .pos-nav-item {

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventHub — Low-Fidelity Wireframe (Sesuai Syntax Terimplementasi)</title>
+  <style>
+    :root {
+      --wf-bg: #f1f5f9;
+      --wf-paper: #ffffff;
+      --wf-surface: #f8fafc;
+      --wf-muted-bg: #e2e8f0;
+      --wf-border: #334155;
+      --wf-border-light: #94a3b8;
+      --wf-text: #0f172a;
+      --wf-muted: #475569;
+      --wf-dim: #64748b;
+      --wf-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --wf-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--wf-sans);
+      background: var(--wf-bg);
+      color: var(--wf-text);
+      line-height: 1.45;
+      padding-bottom: 64px;
+    }
+
+    /* Sticky Wireframe Control Bar */
+    .wf-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-bottom: 2px solid #334155;
+    }
+
+    .wf-toolbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .wf-toolbar-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .wf-toolbar-sub {
+      font-family: var(--wf-mono);
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .wf-toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wf-ctrl-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .wf-ctrl-btn:hover,
+    .wf-ctrl-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+
+    .wf-nav-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wf-nav-pill {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px dashed #64748b;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-family: var(--wf-mono);
+    }
+
+    .wf-nav-pill.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-style: solid;
+      font-weight: 700;
+    }
+
+    /* Main Canvas */
+    .wf-canvas {
+      max-width: 1220px;
+      margin: 24px auto;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Wireframe Screen Frame */
+    .wf-screen {
+      background: var(--wf-paper);
+      border: 2px solid var(--wf-border);
+      border-radius: 6px;
+      box-shadow: 4px 4px 0 #cbd5e1;
+      overflow: hidden;
+    }
+
+    .wf-screen.hidden {
+      display: none;
+    }
+
+    .wf-screen-bar {
+      background: var(--wf-muted-bg);
+      border-bottom: 2px solid var(--wf-border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wf-screen-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wf-code-tag {
+      font-family: var(--wf-mono);
+      font-size: 0.7rem;
+      background: #ffffff;
+      border: 1px solid var(--wf-border-light);
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--wf-muted);
+    }
+
+    .wf-screen-body {
+      padding: 18px;
+    }
+
+    /* Wireframe Primitives */
+    .wf-box {
+      border: 1.5px solid var(--wf-border);
+      background: var(--wf-paper);
+      padding: 12px;
+      border-radius: 4px;
+    }
+
+    .wf-box-dashed {
+      border: 1.5px dashed var(--wf-border-light);
+      background: var(--wf-surface);
+      padding: 12px;
+      border-radius: 4px;
+    }
+
+    .wf-img-placeholder {
+      border: 1.5px solid var(--wf-border);
+      background:
+        linear-gradient(to top right, transparent calc(50% - 1px), #cbd5e1 calc(50% - 1px), #cbd5e1 calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(to bottom right, transparent calc(50% - 1px), #cbd5e1 calc(50% - 1px), #cbd5e1 calc(50% + 1px), transparent calc(50% + 1px)),
+        #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--wf-mono);
+      font-size: 0.75rem;
+      color: var(--wf-muted);
+      font-weight: 700;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .wf-qr-placeholder {
+      border: 2px solid var(--wf-border);
+      background: repeating-conic-gradient(#0f172a 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wf-qr-label {
+      background: #ffffff;
+      border: 1px solid var(--wf-border);
+      padding: 2px 6px;
+      font-family: var(--wf-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .wf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.5px solid var(--wf-border);
+      background: var(--wf-muted-bg);
+      color: var(--wf-text);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .wf-btn-primary {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .wf-btn-outline {
+      background: #ffffff;
+      border-style: dashed;
+    }
+
+    .wf-pill {
+      display: inline-block;
+      border: 1px solid var(--wf-border);
+      background: var(--wf-surface);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .wf-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .wf-input {
+      border: 1.5px solid var(--wf-border-light);
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: var(--wf-dim);
+      width: 100%;
+    }
+
+    .wf-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--wf-muted);
+      text-transform: uppercase;
+    }
+
+    .wf-annotation {
+      font-family: var(--wf-mono);
+      font-size: 0.7rem;
+      color: var(--wf-dim);
+      margin-top: 4px;
+    }
+
+    /* Layout Helpers */
+    .wf-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .wf-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .wf-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .wf-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .wf-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .wf-detail-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    .wf-pos-grid { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    .wf-pos-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+
+    .wf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+    .wf-table th, .wf-table td {
+      border: 1px solid var(--wf-border-light);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .wf-table th {
+      background: var(--wf-muted-bg);
+      font-weight: 700;
+    }
+
+    .wf-sidebar-item {
+      border: 1px solid var(--wf-border-light);
+      padding: 6px 9px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .wf-sidebar-item.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .wf-grid-2, .wf-grid-3, .wf-grid-4, .wf-detail-grid, .wf-pos-grid, .wf-pos-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .wf-toolbar { display: none; }
+      .wf-screen { break-inside: avoid; box-shadow: none; margin-bottom: 20px; }
+      .wf-screen.hidden { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Wireframe Navigation -->
+  <div class="wf-toolbar">
+    <div class="wf-toolbar-top">
+      <div>
+        <div class="wf-toolbar-title">📐 EventHub — Low-Fidelity Wireframe</div>
+        <div class="wf-toolbar-sub">Mapped 1:1 to index.html, navigasi-router.js, koordinator-aplikasi.js &amp; modular views</div>
+      </div>
+      <div class="wf-toolbar-actions">
+        <button class="wf-ctrl-btn active" id="btn-show-all" onclick="showAllScreens()">Tampilkan Semua (12)</button>
+        <button class="wf-ctrl-btn" onclick="window.print()">🖨️ Cetak / Save PDF</button>
+      </div>
+    </div>
+    <div class="wf-nav-pills">
+      <button class="wf-nav-pill active" onclick="filterScreen('all', this)">ALL</button>
+      <button class="wf-nav-pill" onclick="filterScreen('shell', this)">1. Shell &amp; Nav</button>
+      <button class="wf-nav-pill" onclick="filterScreen('home', this)">2. Home</button>
+      <button class="wf-nav-pill" onclick="filterScreen('detail', this)">3. Detail</button>
+      <button class="wf-nav-pill" onclick="filterScreen('checkout', this)">4. Checkout</button>
+      <button class="wf-nav-pill" onclick="filterScreen('tickets', this)">5. Tiket Saya</button>
+      <button class="wf-nav-pill" onclick="filterScreen('secondary', this)">6. Refund/Pesan/Favorit</button>
+      <button class="wf-nav-pill" onclick="filterScreen('fasttrack', this)">7. Fast-Track VIP</button>
+      <button class="wf-nav-pill" onclick="filterScreen('profile', this)">8. Profil</button>
+      <button class="wf-nav-pill" onclick="filterScreen('organizer', this)">9. Organizer POS</button>
+      <button class="wf-nav-pill" onclick="filterScreen('admin', this)">10. Super Admin</button>
+      <button class="wf-nav-pill" onclick="filterScreen('modals', this)">11. Modals</button>
+      <button class="wf-nav-pill" onclick="filterScreen('system', this)">12. Maintenance &amp; PWA</button>
+    </div>
+  </div>
+
+  <div class="wf-canvas">
+
+    <!-- ================================================================
+         1. SHELL: HEADER & FLOATING BOTTOM BAR
+         ================================================================ -->
+    <section class="wf-screen" data-screen="shell">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">1. Global App Shell: Header &amp; Role-Based Bottom Bar</div>
+        <div>
+          <span class="wf-code-tag">index.html</span>
+          <span class="wf-code-tag">Router.renderHeader()</span>
+          <span class="wf-code-tag">Router.renderBottomBar()</span>
+        </div>
+      </div>
+      <div class="wf-screen-body" style="display:flex; flex-direction:column; gap:16px">
+        <!-- Header -->
+        <div class="wf-box">
+          <div class="wf-label">#app-header-container &gt; header.app-header</div>
+          <div class="wf-between" style="margin-top:8px">
+            <div class="wf-row">
+              <div class="wf-img-placeholder" style="width:32px; height:32px">LOGO</div>
+              <strong>EventHub</strong>
+              <span class="wf-pill">[VIP Badge if active]</span>
+            </div>
+            <div class="wf-row" style="gap:6px">
+              <span class="wf-pill active">Jelajahi (home)</span>
+              <span class="wf-pill">❤️ Favorit [N]</span>
+              <span class="wf-pill">⚡ Fast-Track VIP</span>
+              <span class="wf-pill" style="border-style:dashed">[Peserta: Tiket Saya | Refund | Pesan | Profil]</span>
+              <span class="wf-pill" style="border-style:dashed">[Penyelenggara: Penyelenggara]</span>
+              <span class="wf-pill" style="border-style:dashed">[SuperAdmin: Admin]</span>
+            </div>
+            <div class="wf-row" style="gap:6px">
+              <span class="wf-btn">📲 Pasang App</span>
+              <span class="wf-btn">🌐 ID/EN</span>
+              <span class="wf-btn">⭐ Feedback</span>
+              <span class="wf-btn wf-btn-primary">Masuk / Daftar | [Avatar + Role + Keluar]</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="wf-box-dashed">
+          <div class="wf-label">#app-bottom-bar-container &gt; .app-bottom-bar (Hanya tampil jika role === penyelenggara / superadmin)</div>
+          <div class="wf-between" style="max-width:560px; margin:12px auto 4px; border:1.5px solid var(--wf-border); padding:8px 16px; border-radius:99px; background:#fff">
+            <div style="text-align:center; font-size:0.72rem">🎪<br>Jelajahi</div>
+            <div style="text-align:center; font-size:0.72rem">⚡<br>Fast-Track</div>
+            <div class="wf-btn wf-btn-primary" style="border-radius:99px; padding:8px 14px; margin-top:-18px">[QR] SCAN</div>
+            <div style="text-align:center; font-size:0.72rem">🏢 / 🛡️<br>Kasir POS / Admin</div>
+            <div style="text-align:center; font-size:0.72rem">👤<br>Akun</div>
+          </div>
+          <div class="wf-annotation" style="text-align:center">Catatan syntax (navigasi-router.js L290): Saat tidak login atau role peserta, renderBottomBar() mengembalikan '' (kosong).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         2. HOME / JELAJAHI VIEW
+         ================================================================ -->
+    <section class="wf-screen" data-screen="home">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">2. Halaman Jelajahi Event (Route: <code>home</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventParticipant.renderHomeView()</span>
+          <span class="wf-code-tag">peserta.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body" style="display:flex; flex-direction:column; gap:16px">
+        <!-- Hero Card -->
+        <div class="wf-box" style="position:relative">
+          <div class="wf-between" style="margin-bottom:8px">
+            <span class="wf-pill">● Platform Tiket &amp; Event Terpercaya #1 di Indonesia</span>
+            <span class="wf-btn wf-btn-outline">[SuperAdmin Only] ✏️ Edit Hero Banner</span>
+          </div>
+          <div style="font-size:1.25rem; font-weight:800; margin-bottom:6px">[H1] Tiket Resmi, Akses Cepat, Tanpa Biaya Tersembunyi.</div>
+          <div style="font-size:0.8rem; color:var(--wf-muted); margin-bottom:12px">[P] Deskripsi hero banner (opsional latar video .hero-video-bg jika showVideo aktif)</div>
+          <div class="wf-grid-4">
+            <div class="wf-box-dashed"><strong>[N]</strong><br><span style="font-size:0.72rem">Event Aktif</span></div>
+            <div class="wf-box-dashed"><strong>[N]</strong><br><span style="font-size:0.72rem">Tiket Terjual</span></div>
+            <div class="wf-box-dashed"><strong>100%</strong><br><span style="font-size:0.72rem">Garansi QR Valid</span></div>
+            <div class="wf-box-dashed"><strong>24/7</strong><br><span style="font-size:0.72rem">Sistem Refund</span></div>
+          </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="wf-box-dashed">
+          <div class="wf-label">.filter-toolbar</div>
+          <div class="wf-row" style="margin-bottom:10px">
+            <div class="wf-input" style="flex:2">🔍 Cari nama konser, turnamen, kota, atau penyelenggara...</div>
+            <div class="wf-input" style="flex:1">▾ Semua Kisaran Harga (&lt;75rb / &lt;150rb / &lt;300rb)</div>
+          </div>
+          <div class="wf-between">
+            <div class="wf-row" style="gap:6px">
+              <span class="wf-pill active">Semua</span>
+              <span class="wf-pill">Musik</span>
+              <span class="wf-pill">Teknologi</span>
+              <span class="wf-pill">Gaming</span>
+              <span class="wf-pill">Workshop</span>
+            </div>
+            <div class="wf-row" style="gap:4px">
+              <span class="wf-btn wf-btn-primary">⊞ Grid</span>
+              <span class="wf-btn">☰ List</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Events Grid -->
+        <div class="wf-grid-3">
+          <div class="wf-box">
+            <div class="wf-img-placeholder" style="height:100px; margin-bottom:10px">[EVENT BANNER / GRADIENT]<br>Tag Kategori + ❤️ Bookmark</div>
+            <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px">[Judul Event]</div>
+            <div style="font-size:0.75rem; color:var(--wf-muted); margin-bottom:8px">📅 Tanggal • 📍 Venue, Kota<br>🏢 Penyelenggara</div>
+            <div class="wf-box-dashed" style="padding:6px; font-size:0.72rem; margin-bottom:8px">[Progress Bar Kuota Terjual %]</div>
+            <div class="wf-between">
+              <div><small>Mulai dari</small><br><strong>Rp [MinPrice]</strong></div>
+              <span class="wf-btn wf-btn-primary">Lihat Tiket →</span>
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-img-placeholder" style="height:100px; margin-bottom:10px">[EVENT BANNER / GRADIENT]<br>Tag Kategori + ❤️ Bookmark</div>
+            <div style="font-weight:800; font-size:0.9rem; margin-bottom:4px">[Judul Event]</div>
+            <div style="font-size:0.75rem; color:var(--wf-muted); margin-bottom:8px">📅 Tanggal • 📍 Venue, Kota<br>🏢 Penyelenggara</div>
+            <div class="wf-box-dashed" style="padding:6px; font-size:0.72rem; margin-bottom:8px">[Progress Bar Kuota Terjual %]</div>
+            <div class="wf-between">
+              <div><small>Mulai dari</small><br><strong>Rp [MinPrice]</strong></div>
+              <span class="wf-btn wf-btn-primary">Lihat Tiket →</span>
+            </div>
+          </div>
+          <div class="wf-box-dashed" style="display:flex; align-items:center; justify-content:center; text-align:center; font-size:0.78rem; color:var(--wf-dim)">
+            Empty State (jika events.length === 0 atau filtered.length === 0):<br>
+            Ikon + Judul + Tombol Reset Filter / Buat Event (Admin)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. DETAIL EVENT VIEW
+         ================================================================ -->
+    <section class="wf-screen" data-screen="detail">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">3. Detail Event &amp; Pilih Tiket (Route: <code>detail</code> — Wajib Login)</div>
+        <div>
+          <span class="wf-code-tag">EventParticipant.renderDetailView()</span>
+          <span class="wf-code-tag">.detail-layout</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-between" style="margin-bottom:12px">
+          <span class="wf-btn">← Kembali ke Jelajahi Event</span>
+          <div class="wf-row" style="gap:6px">
+            <span class="wf-pill">[If canManage] Mode Admin/Organizer</span>
+            <span class="wf-btn wf-btn-outline">⚙️ Edit Acara</span>
+            <span class="wf-btn wf-btn-outline">🗑️ Hapus Acara Ini</span>
+          </div>
+        </div>
+
+        <div class="wf-detail-grid">
+          <!-- Left Main -->
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div class="wf-img-placeholder" style="height:140px; flex-direction:column">
+              <div>[Category Tag] &nbsp;&nbsp; [⭐ Rating &amp; Ulasan]</div>
+              <div style="font-size:1.1rem; color:#0f172a; margin-top:6px">[H1: Judul Event]</div>
+              <div>Diselenggarakan oleh [organizerName]</div>
+            </div>
+
+            <div class="wf-box">
+              <div class="wf-label">Informasi Acara (.detail-meta-grid)</div>
+              <div class="wf-grid-2" style="margin-bottom:12px">
+                <div class="wf-box-dashed">📅 Tanggal &amp; Waktu</div>
+                <div class="wf-box-dashed">📍 Lokasi Venue &amp; Kota</div>
+              </div>
+              <div class="wf-label">Deskripsi Acara</div>
+              <div class="wf-box-dashed" style="margin-bottom:10px">[Paragraf deskripsi lengkap acara]</div>
+              <div class="wf-label">Opsional: Video Trailer &amp; Galeri Foto</div>
+              <div class="wf-grid-2" style="margin-bottom:10px">
+                <div class="wf-img-placeholder" style="height:60px">[iframe Video Trailer]</div>
+                <div class="wf-img-placeholder" style="height:60px">[Galeri Foto Grid]</div>
+              </div>
+              <div class="wf-label">Syarat &amp; Ketentuan Masuk + Kebijakan Refund</div>
+              <div class="wf-box-dashed" style="margin-bottom:10px">[Teks S&amp;K &amp; Kebijakan Refund]</div>
+              <div class="wf-box-dashed wf-between">
+                <span>Ada pertanyaan seputar acara ini?</span>
+                <span class="wf-btn wf-btn-primary">💬 Tanya Penyelenggara</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Ticket Box -->
+          <div class="wf-box" style="align-self:start">
+            <div style="font-weight:800; font-size:0.95rem; margin-bottom:10px">Pilih Kategori Tiket</div>
+            <div class="wf-box" style="margin-bottom:8px; border-width:2px">
+              <div class="wf-between"><strong>[Tier 1 - Selected]</strong><strong>Rp [Harga]</strong></div>
+              <div style="font-size:0.72rem; color:var(--wf-muted)">[Deskripsi fasilitas] • [Tersisa N tiket]</div>
+            </div>
+            <div class="wf-box-dashed" style="margin-bottom:12px">
+              <div class="wf-between"><strong>[Tier 2]</strong><strong>Rp [Harga]</strong></div>
+              <div style="font-size:0.72rem; color:var(--wf-dim)">[Tiket Habis / Tersisa N tiket]</div>
+            </div>
+
+            <div class="wf-label">Jumlah Tiket (Maks. 5 tiket)</div>
+            <div class="wf-row" style="margin-bottom:12px">
+              <span class="wf-btn">−</span>
+              <strong style="padding:0 8px">[qty]</strong>
+              <span class="wf-btn">+</span>
+              <span style="font-size:0.75rem">tiket</span>
+            </div>
+
+            <div class="wf-box-dashed" style="margin-bottom:12px; font-size:0.78rem">
+              <div class="wf-between"><span>[qty]x [Tier]</span><strong>Rp [Subtotal]</strong></div>
+              <div class="wf-between"><span>Biaya Platform (5%)</span><span>Rp [Fee]</span></div>
+              <hr style="margin:6px 0; border:none; border-top:1px dashed var(--wf-border-light)">
+              <div class="wf-between"><strong>Total Pembayaran</strong><strong>Rp [Total]</strong></div>
+            </div>
+
+            <div class="wf-btn wf-btn-primary" style="width:100%; padding:10px">Lanjutkan ke Pembayaran →</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         4. CHECKOUT STEP 1 & 2
+         ================================================================ -->
+    <section class="wf-screen" data-screen="checkout">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">4. Pembayaran Tiket / Checkout (Route: <code>checkout</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventCheckout.renderCheckoutView()</span>
+          <span class="wf-code-tag">pembayaran.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-grid-2">
+          <!-- Step 1 -->
+          <div class="wf-box">
+            <div class="wf-between" style="border-bottom:1px solid var(--wf-border-light); padding-bottom:8px; margin-bottom:10px">
+              <div><strong>Step 1: Data &amp; Metode Bayar</strong><br><small>[Event] • [Tier] ([Qty] Tiket)</small></div>
+              <strong>Rp [Total]</strong>
+            </div>
+            <div class="wf-label">1. Data Pemesan Tiket</div>
+            <div class="wf-input" style="margin-bottom:6px">[Input] Nama Lengkap</div>
+            <div class="wf-input" style="margin-bottom:6px">[Input Readonly] Email Penerima</div>
+            <div class="wf-input" style="margin-bottom:10px">[Input] Nomor WhatsApp / HP</div>
+            <div class="wf-box-dashed" style="margin-bottom:10px">
+              <div class="wf-label">Kupon / Voucher Diskon</div>
+              <div class="wf-row"><div class="wf-input" style="flex:1">HEMAT10</div><span class="wf-btn">Gunakan</span></div>
+            </div>
+            <div class="wf-label">2. Pilih Metode Pembayaran</div>
+            <div class="wf-box" style="margin-bottom:6px">● QRIS (Semua E-Wallet &amp; m-Banking)</div>
+            <div class="wf-box-dashed" style="margin-bottom:6px">○ BCA Virtual Account</div>
+            <div class="wf-box-dashed" style="margin-bottom:6px">○ Mandiri Virtual Account</div>
+            <div class="wf-box-dashed" style="margin-bottom:10px">○ GoPay / GoPay Coins</div>
+            <div class="wf-btn wf-btn-primary" style="width:100%">Bayar Sekarang Rp [Total] →</div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="wf-box" style="text-align:center">
+            <div class="wf-between" style="border-bottom:1px solid var(--wf-border-light); padding-bottom:8px; margin-bottom:12px; text-align:left">
+              <strong>Step 2: Gateway Pembayaran</strong>
+              <span class="wf-pill">⏳ Sisa Waktu 14:48</span>
+            </div>
+            <div style="font-weight:800; margin-bottom:4px">Silakan Selesaikan Pembayaran</div>
+            <div style="font-size:0.75rem; color:var(--wf-muted); margin-bottom:12px">Metode: [QRIS / Virtual Account]</div>
+            <div class="wf-qr-placeholder" style="width:140px; height:140px; margin:0 auto 10px">
+              <span class="wf-qr-label">QRIS / VA BOX</span>
+            </div>
+            <div style="font-size:0.72rem; color:var(--wf-dim); margin-bottom:12px">NMID / Nomor Virtual Account + Tombol Salin</div>
+            <div class="wf-btn wf-btn-primary" style="width:100%; margin-bottom:6px">✓ Simulasikan Pembayaran Berhasil</div>
+            <div class="wf-btn" style="width:100%">Ganti Metode Pembayaran</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         5. TIKET SAYA
+         ================================================================ -->
+    <section class="wf-screen" data-screen="tickets">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">5. Tiket Saya &amp; E-Tiket QR (Route: <code>tickets</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventParticipant.renderTicketsView()</span>
+          <span class="wf-code-tag">.ticket-pass-card</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-between" style="margin-bottom:12px">
+          <div><strong>Tiket Saya</strong><br><small>Tunjukkan kode QR tiket ini di pintu masuk venue.</small></div>
+          <span class="wf-btn">🔄 Riwayat Pengajuan Refund</span>
+        </div>
+        <div class="wf-box" style="display:grid; grid-template-columns:1.8fr 1fr; gap:14px; align-items:center">
+          <div>
+            <div class="wf-between" style="margin-bottom:8px">
+              <div><span class="wf-pill active">● SIAP DIPAKAI / ✓ CHECK-IN / ⏳ REFUND</span> <span class="wf-pill">⚡ FAST-TRACK GATE</span></div>
+              <small>Order: [orderId]</small>
+            </div>
+            <div style="font-weight:800; font-size:1rem">[Nama Event]</div>
+            <div style="font-size:0.8rem; font-weight:700; margin-bottom:8px">[Nama Tier Tiket]</div>
+            <div class="wf-grid-3" style="font-size:0.72rem; margin-bottom:10px">
+              <div><strong>Tanggal</strong><br>[ev.date]</div>
+              <div><strong>Lokasi</strong><br>[ev.venue]</div>
+              <div><strong>Pemegang</strong><br>[buyerName]</div>
+            </div>
+            <div class="wf-row">
+              <span class="wf-btn">🔍 Perbesar QR (modal: ticketQr)</span>
+              <span class="wf-btn wf-btn-outline">🔄 Ajukan Refund (modal: refundRequest)</span>
+            </div>
+          </div>
+          <div class="wf-box-dashed" style="text-align:center">
+            <div class="wf-qr-placeholder" style="width:100px; height:100px; margin:0 auto 6px">
+              <span class="wf-qr-label">QR</span>
+            </div>
+            <div style="font-family:var(--wf-mono); font-size:0.75rem; font-weight:700">[TKT-CODE]</div>
+            <small>Scan oleh panitia acara</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         6. REFUND, PESAN, FAVORIT
+         ================================================================ -->
+    <section class="wf-screen" data-screen="secondary">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">6. Halaman Sekunder Peserta: Refund, Pesan &amp; Favorit</div>
+        <div>
+          <span class="wf-code-tag">refunds</span>
+          <span class="wf-code-tag">messages</span>
+          <span class="wf-code-tag">favorites</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-grid-3">
+          <div class="wf-box">
+            <div class="wf-label">Route: refunds</div>
+            <strong style="display:block; margin-bottom:8px">Riwayat Pengajuan Refund</strong>
+            <div class="wf-box-dashed" style="font-size:0.75rem; margin-bottom:6px">
+              <div class="wf-between"><strong>[Nama Event]</strong><span class="wf-pill">Pending / Approved / Rejected</span></div>
+              <div>Kode Tiket • Nominal • Alasan • Rekening</div>
+            </div>
+            <div style="font-size:0.72rem; color:var(--wf-dim)">+ Tombol kembali ke Tiket Saya</div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-label">Route: messages</div>
+            <strong style="display:block; margin-bottom:8px">Pesan &amp; Tanya Penyelenggara</strong>
+            <div class="wf-box-dashed" style="font-size:0.75rem; margin-bottom:6px">
+              <div><strong>[Nama Event / Organizer]</strong></div>
+              <div>Pesan Peserta: "[Pertanyaan]"</div>
+              <div style="margin-top:4px; border-left:2px solid var(--wf-border); padding-left:6px">Balasan Panitia: "[Jawaban]"</div>
+            </div>
+            <div style="font-size:0.72rem; color:var(--wf-dim)">+ Form balas / kirim pesan baru</div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-label">Route: favorites</div>
+            <strong style="display:block; margin-bottom:8px">Event Favorit Tersimpan</strong>
+            <div class="wf-box-dashed" style="font-size:0.75rem; margin-bottom:6px">
+              <div>[Grid Event Card yang di-bookmark ❤️]</div>
+            </div>
+            <div style="font-size:0.72rem; color:var(--wf-dim)">Empty state jika bookmarks kosong + tombol Jelajahi Event</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         7. FAST-TRACK VIP
+         ================================================================ -->
+    <section class="wf-screen" data-screen="fasttrack">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">7. Fast-Track VIP &amp; Membership Pricing (Route: <code>fasttrack</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventFastTrack.renderFastTrackView()</span>
+          <span class="wf-code-tag">fast-track.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body" style="text-align:center">
+        <span class="wf-pill" style="margin-bottom:6px">● JALUR EKSPRES PRIORITAS GATE MASUK ACARA</span>
+        <div style="font-size:1.15rem; font-weight:800; margin-bottom:4px">Pricing Pages (Fast-Track VIP)</div>
+        <div style="font-size:0.75rem; color:var(--wf-muted); margin-bottom:10px">[If SuperAdmin: Tombol ✏️ Kelola &amp; Ubah Harga Subscription]</div>
+        <div class="wf-row" style="justify-content:center; margin-bottom:14px">
+          <span class="wf-btn wf-btn-primary">📅 1 Bulan (Bulanan)</span>
+          <span class="wf-btn">🌟 1 Tahun (Tahunan • Hemat 20%)</span>
+        </div>
+        <div class="wf-grid-3" style="text-align:left">
+          <div class="wf-box">
+            <strong>Starter (Silver)</strong>
+            <div style="font-size:1rem; font-weight:800; margin:6px 0">Rp [Harga]</div>
+            <div style="font-size:0.72rem; color:var(--wf-muted); margin-bottom:10px">✓ Benefit list...</div>
+            <div class="wf-btn" style="width:100%">Choose Starter</div>
+          </div>
+          <div class="wf-box" style="border-width:2.5px">
+            <div class="wf-between"><strong>Pro (Gold)</strong><span class="wf-pill active">POPULAR</span></div>
+            <div style="font-size:1rem; font-weight:800; margin:6px 0">Rp [Harga]</div>
+            <div style="font-size:0.72rem; color:var(--wf-muted); margin-bottom:10px">✓ Benefit list...</div>
+            <div class="wf-btn wf-btn-primary" style="width:100%">Upgrade Now</div>
+          </div>
+          <div class="wf-box">
+            <strong>Business (Platinum)</strong>
+            <div style="font-size:1rem; font-weight:800; margin:6px 0">Rp [Harga]</div>
+            <div style="font-size:0.72rem; color:var(--wf-muted); margin-bottom:10px">✓ Benefit list...</div>
+            <div class="wf-btn" style="width:100%">Select Enterprise</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         8. PROFIL AKUN
+         ================================================================ -->
+    <section class="wf-screen" data-screen="profile">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">8. Profil &amp; Pengaturan Akun (Route: <code>profile</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventParticipant.renderProfileView()</span>
+          <span class="wf-code-tag">peserta.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body" style="display:flex; flex-direction:column; gap:12px">
+        <div class="wf-between">
+          <div><strong>Profil &amp; Pengaturan Akun</strong></div>
+          <span class="wf-btn wf-btn-outline">🚪 Keluar dari Akun (Logout)</span>
+        </div>
+        <div class="wf-box wf-row">
+          <div class="wf-img-placeholder" style="width:56px; height:56px; border-radius:8px">AVATAR</div>
+          <div>
+            <strong>[user.name]</strong> <span class="wf-pill">[role]</span> <span class="wf-pill">[VIP Badge]</span>
+            <div style="font-size:0.75rem; color:var(--wf-muted)">✉️ [email] (Terverifikasi) • 📱 [phone] • 📅 Bergabung [createdAt]</div>
+          </div>
+        </div>
+        <div class="wf-grid-2">
+          <div class="wf-box-dashed">Form Edit Profil (Nama, No HP, Simpan Perubahan)</div>
+          <div class="wf-box-dashed">Ringkasan Aktivitas (Tiket, Refund, Pesan, Favorit) &amp; Ubah Kata Sandi</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         9. PANEL PENYELENGGARA (POS)
+         ================================================================ -->
+    <section class="wf-screen" data-screen="organizer">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">9. Panel Penyelenggara / Kasir POS &amp; Gate Scanner (Route: <code>organizer</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventOrganizer.renderOrganizerView()</span>
+          <span class="wf-code-tag">kasir-organizer.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-pos-grid">
+          <!-- Left Sidebar -->
+          <div class="wf-box-dashed">
+            <div class="wf-label">POS Menu Kasir (.pos-sidebar)</div>
+            <div class="wf-sidebar-item active">📊 Dashboard Kasir</div>
+            <div class="wf-sidebar-item">🎪 Kelola Semua Acara <span>[N]</span></div>
+            <div class="wf-sidebar-item">🎟️ Riwayat Gate Check-in <span>[N]</span></div>
+            <div class="wf-sidebar-item">🔄 Permohonan Refund <span>[N]</span></div>
+            <div class="wf-sidebar-item">📈 MoneyFlow Finansial</div>
+            <div class="wf-sidebar-item">💬 Pesan Peserta <span>[N]</span></div>
+            <div class="wf-sidebar-item">🏷️ Tambah Kategori Tiket</div>
+            <div class="wf-sidebar-item">⚙️ Edit Detail Acara</div>
+            <div class="wf-sidebar-item">➕ Buat Event Baru</div>
+            <div class="wf-sidebar-item" style="border-style:dashed">🗑️ Hapus Acara Ini</div>
+            <div class="wf-sidebar-item" style="margin-top:8px">🚪 Keluar (Logout)</div>
+          </div>
+
+          <!-- Workspace -->
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div class="wf-between">
+              <div style="font-size:0.75rem; color:var(--wf-dim)">Dashboard › Penyelenggara › Kasir POS &amp; Gate Desk</div>
+              <div class="wf-row" style="gap:6px">
+                <div class="wf-input" style="width:180px">▾ [Switch Event Dropdown]</div>
+                <span class="wf-btn">⚙️ Edit</span>
+                <span class="wf-btn wf-btn-outline">🗑️ Hapus</span>
+              </div>
+            </div>
+
+            <!-- POS Header Card -->
+            <div class="wf-box wf-between">
+              <div class="wf-grid-4" style="flex:1; font-size:0.72rem">
+                <div><strong>ID / Kategori</strong><br>[id] • [cat]</div>
+                <div><strong>Lokasi &amp; Kota</strong><br>[venue], [city]</div>
+                <div><strong>Jadwal</strong><br>[date] [time]</div>
+                <div><strong>Tiket Terjual</strong><br>[sold] / [quota] (Check-in %)</div>
+              </div>
+              <div class="wf-box-dashed" style="text-align:right">
+                <small>TOTAL OMSET BERSIH (NET)</small><br>
+                <strong>Rp [netIncome]</strong><br>
+                <small>Kotor Rp [gross] (Fee 10%)</small>
+              </div>
+            </div>
+
+            <!-- Tabs + 2 Cols -->
+            <div class="wf-row" style="gap:6px">
+              <span class="wf-pill active">Rincian Tiket &amp; Kasir</span>
+              <span class="wf-pill">Kelola Semua Acara</span>
+              <span class="wf-pill">Riwayat Check-In</span>
+              <span class="wf-pill">Refund</span>
+              <span class="wf-pill">MoneyFlow</span>
+              <span class="wf-pill">Pesan</span>
+            </div>
+
+            <div class="wf-pos-cols">
+              <div class="wf-box">
+                <div class="wf-label">Tabel Kategori Tiket &amp; Laporan Transaksi</div>
+                <table class="wf-table">
+                  <thead>
+                    <tr><th>Kategori</th><th>Terjual</th><th>Kuota</th><th>Harga</th><th>Subtotal</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>[VIP]</td><td>[N]</td><td>[N]</td><td>Rp [X]</td><td>Rp [Y]</td><td>[✏️ Ganti Harga]</td></tr>
+                    <tr><td>[Reguler]</td><td>[N]</td><td>[N]</td><td>Rp [X]</td><td>Rp [Y]</td><td>[✏️ Ganti Harga]</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="wf-box">
+                <div class="wf-label">Gate Scanner QR (Kamera &amp; Manual)</div>
+                <div class="wf-img-placeholder" style="height:100px; margin-bottom:8px">[CAMERA SCANNER VIEWFINDER]<br>jsQR Engine</div>
+                <div class="wf-row" style="gap:6px; margin-bottom:6px">
+                  <span class="wf-btn wf-btn-primary" style="flex:1">📷 Mulai Kamera</span>
+                  <span class="wf-btn">📁 Upload QR</span>
+                </div>
+                <div class="wf-row" style="gap:6px">
+                  <div class="wf-input" style="flex:1">Input Kode TKT-...</div>
+                  <span class="wf-btn">Verifikasi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         10. PANEL SUPER ADMIN
+         ================================================================ -->
+    <section class="wf-screen" data-screen="admin">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">10. Panel Super Administrator (Route: <code>admin</code>)</div>
+        <div>
+          <span class="wf-code-tag">EventAdmin.renderAdminView()</span>
+          <span class="wf-code-tag">dashboard-admin.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-pos-grid">
+          <!-- Left Sidebar -->
+          <div class="wf-box-dashed">
+            <div class="wf-label">Admin Super Panel (.pos-sidebar)</div>
+            <div class="wf-sidebar-item active">🎪 Seluruh Event Platform</div>
+            <div class="wf-sidebar-item">🔄 Global Refund Audit <span>[N]</span></div>
+            <div class="wf-sidebar-item">💳 Transaksi Tiket Nasional <span>[N]</span></div>
+            <div class="wf-sidebar-item">👥 Manajemen Akun <span>[Pending]</span></div>
+            <div class="wf-sidebar-item">📈 MoneyFlow Finansial</div>
+            <div class="wf-sidebar-item">📡 Log Aktivitas Real-Time</div>
+            <div class="wf-sidebar-item">⭐ Feedback Website</div>
+            <div class="wf-sidebar-item">💬 Pengawasan Pesan</div>
+            <div class="wf-sidebar-item">👑 Pelanggan VIP &amp; Paket</div>
+            <div class="wf-sidebar-item">🛡️ Web Firewall (WAF) <span>ON</span></div>
+            <div class="wf-sidebar-item">🚧 Mode Pemeliharaan <span>Live/AKTIF</span></div>
+            <div class="wf-sidebar-item">➕ Buat Event Baru</div>
+          </div>
+
+          <!-- Workspace -->
+          <div style="display:flex; flex-direction:column; gap:12px">
+            <div class="wf-between">
+              <div><strong>Platform Control &amp; Audit Desk</strong><br><small>Dashboard › Super Administrator › Platform Control Desk</small></div>
+              <div class="wf-row" style="gap:6px">
+                <span class="wf-btn">🚧 Maintenance: Live / AKTIF</span>
+                <span class="wf-pill active">Super Administrator</span>
+              </div>
+            </div>
+
+            <!-- Top KPI Card -->
+            <div class="wf-box wf-between">
+              <div class="wf-grid-4" style="flex:1; font-size:0.72rem">
+                <div><strong>Total Acara</strong><br>[N] Event Aktif</div>
+                <div><strong>Volume Tiket</strong><br>[N] Tiket</div>
+                <div><strong>Total User</strong><br>[N] User</div>
+                <div><strong>Status Refund</strong><br>[N] Pending</div>
+              </div>
+              <div class="wf-box-dashed" style="text-align:right">
+                <small>KOMISI EVENTHUB (10%)</small><br>
+                <strong>Rp [platformCommission]</strong><br>
+                <small>Dari GMV Rp [totalGMV]</small>
+              </div>
+            </div>
+
+            <div class="wf-box">
+              <div class="wf-label">Area Konten Tab Aktif (.pos-grid-layout)</div>
+              <div class="wf-box-dashed" style="padding:18px; text-align:center; font-size:0.78rem; color:var(--wf-muted)">
+                Menampilkan tabel &amp; kontrol sesuai tab aktif:<br>
+                <b>events</b> | <b>refunds</b> | <b>transactions</b> | <b>users (approval penyelenggara)</b> | <b>moneyflow (chart)</b> | <b>activity</b> | <b>feedback</b> | <b>messages</b> | <b>subscriptions</b> | <b>firewall</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         11. MODALS INVENTORY
+         ================================================================ -->
+    <section class="wf-screen" data-screen="modals">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">11. Kumpulan Modal Interaktif (<code>#modal-container &gt; .modal-sheet</code>)</div>
+        <div>
+          <span class="wf-code-tag">koordinator-aplikasi.js renderModal()</span>
+          <span class="wf-code-tag">auth.js</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-grid-3">
+          <div class="wf-box">
+            <div class="wf-between" style="margin-bottom:6px"><strong>auth (Login / Register / OTP / Forgot)</strong><span>✕</span></div>
+            <div class="wf-box-dashed" style="font-size:0.73rem">
+              • Tab Masuk / Daftar<br>
+              • Role selector (Peserta / Penyelenggara + Nama Organisasi)<br>
+              • Lupa Kata Sandi (Email → OTP → Sandi Baru)<br>
+              • Server OTP Card (6 digit + Auto-Fill)
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-between" style="margin-bottom:6px"><strong>ticketQr &amp; quickScan</strong><span>✕</span></div>
+            <div class="wf-box-dashed" style="font-size:0.73rem">
+              • <code>ticketQr</code>: QR 240x240px + Kode + Tombol Cetak E-Tiket<br>
+              • <code>quickScan</code>: Modal kamera QR cepat dari Bottom Bar (Penyelenggara &amp; Admin)
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-between" style="margin-bottom:6px"><strong>refundRequest &amp; rejectRefund</strong><span>✕</span></div>
+            <div class="wf-box-dashed" style="font-size:0.73rem">
+              • <code>refundRequest</code>: Pilih alasan, penjelasan, Bank/E-Wallet, No Rekening, Nama Pemilik<br>
+              • <code>rejectRefund</code>: Preset alasan + Catatan penolakan resmi
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-between" style="margin-bottom:6px"><strong>createEvent / editEvent / deleteEventConfirm</strong><span>✕</span></div>
+            <div class="wf-box-dashed" style="font-size:0.73rem">
+              • Form Nama Acara, Kategori, Kota, Tanggal, Waktu, Venue, Deskripsi, Banner/Trailer<br>
+              • Konfirmasi Hapus Acara
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-between" style="margin-bottom:6px"><strong>addTier / editTier / editMembership / editHero</strong><span>✕</span></div>
+            <div class="wf-box-dashed" style="font-size:0.73rem">
+              • <code>addTier/editTier</code>: Nama Tier, Harga, Kuota, Fasilitas<br>
+              • <code>editMembership</code>: Kelola paket VIP (Admin)<br>
+              • <code>editHero</code>: Ubah teks &amp; video Hero Banner (Admin)
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-between" style="margin-bottom:6px"><strong>sendMessage / websiteFeedback / maintenance / emailConfig / iosInstallGuide</strong><span>✕</span></div>
+            <div class="wf-box-dashed" style="font-size:0.73rem">
+              • Kirim pesan ke penyelenggara<br>
+              • Rating &amp; ulasan website<br>
+              • Pengaturan pesan &amp; estimasi Maintenance<br>
+              • Panduan install PWA iOS
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         12. MAINTENANCE & PWA INSTALL BANNER
+         ================================================================ -->
+    <section class="wf-screen" data-screen="system">
+      <div class="wf-screen-bar">
+        <div class="wf-screen-title">12. System States: Maintenance Screen &amp; PWA Install Banner</div>
+        <div>
+          <span class="wf-code-tag">renderApp()</span>
+          <span class="wf-code-tag">#pwa-install-banner</span>
+        </div>
+      </div>
+      <div class="wf-screen-body">
+        <div class="wf-grid-2">
+          <div class="wf-box" style="text-align:center">
+            <div class="wf-label">.maintenance-screen (jika maint.active &amp;&amp; !superadmin)</div>
+            <div style="font-size:1.8rem; margin:6px 0">🚧</div>
+            <strong>Platform Sedang Dalam Pemeliharaan</strong>
+            <div style="font-size:0.75rem; color:var(--wf-muted); margin:6px 0">[maint.message] • Estimasi: [estimatedEnd]</div>
+            <div class="wf-row" style="justify-content:center; margin-top:8px">
+              <span class="wf-btn wf-btn-primary">🔄 Muat Ulang Halaman</span>
+              <span class="wf-btn">🔒 Akses Super Admin Bypass</span>
+            </div>
+          </div>
+          <div class="wf-box">
+            <div class="wf-label">#pwa-install-banner (Floating Bottom Banner)</div>
+            <div class="wf-box-dashed wf-between" style="margin-top:16px">
+              <div class="wf-row">
+                <div class="wf-img-placeholder" style="width:36px; height:36px">ICON</div>
+                <div style="font-size:0.75rem"><strong>Pasang Aplikasi EventHub</strong><br>Akses instan &amp; offline</div>
+              </div>
+              <div class="wf-row" style="gap:6px">
+                <span class="wf-btn wf-btn-primary">📲 Pasang Sekarang</span>
+                <span class="wf-btn">✕</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function filterScreen(id, btn) {
+      var pills = document.querySelectorAll('.wf-nav-pill');
+      pills.forEach(function(p) { p.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+
+      var screens = document.querySelectorAll('.wf-screen');
+      screens.forEach(function(s) {
+        if (id === 'all' || s.getAttribute('data-screen') === id) {
+          s.classList.remove('hidden');
+        } else {
+          s.classList.add('hidden');
+        }
+      });
+
+      var allBtn = document.getElementById('btn-show-all');
+      if (allBtn) {
+        allBtn.classList.toggle('active', id === 'all');
+      }
+    }
+
+    function showAllScreens() {
+      var firstPill = document.querySelector('.wf-nav-pill');
+      filterScreen('all', firstPill);
+    }
+  </script>
+</body>
+</html>

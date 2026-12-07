@@ -389,6 +389,28 @@ main#app-root {
     min-width: 0;
     max-width: none;
   }
+  .brand-icon-box,
+  .user-avatar-sm,
+  .meta-icon-box {
+    flex-shrink: 0;
+  }
+  .event-gallery-item img,
+  .event-banner-box img,
+  .detail-hero-banner img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .hero-title,
+  .hero-subtitle,
+  .card-panel h1,
+  .card-panel h2,
+  .card-panel h3,
+  .card-panel p {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }
 
 

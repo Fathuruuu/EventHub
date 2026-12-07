@@ -370,6 +370,46 @@
   font-size: 1.2rem;
 }
 
+/* Hamburger Garis 3 Toggle Button for Admin & POS */
+.pos-hamburger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  padding: 7px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.pos-hamburger-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.pos-hamburger-lines {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3.5px;
+  width: 16px;
+}
+.pos-hamburger-lines span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.pos-sidebar.is-collapsed {
+  display: none;
+}
+
 /* Responsive mobile */
 @media (max-width: 768px) {
   .pos-wrapper {
@@ -379,15 +419,29 @@
     width: 100%;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px;
+  }
+  .pos-sidebar.mobile-closed {
+    display: none;
   }
   .pos-nav-group {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-direction: column;
+    gap: 4px;
     padding-bottom: 4px;
   }
   .pos-nav-item {
     white-space: nowrap;
+  }
+  .pos-header-left {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .pos-header-avatar {
+    flex-shrink: 0;
+  }
+  .pos-balance-pill {
+    width: 100%;
+    text-align: left;
   }
   .pos-tools-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));

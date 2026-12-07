@@ -318,12 +318,14 @@
 }
 
 .event-banner-box {
-  height: 160px;
+  min-height: 160px;
+  height: auto;
   position: relative;
   padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 12px;
   overflow: hidden;
 }
 
@@ -499,11 +501,13 @@
 
 .detail-hero-banner {
   border-radius: var(--radius-xl);
-  height: 240px;
+  min-height: 220px;
+  height: auto;
   padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 16px;
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
@@ -645,6 +649,7 @@
 .ticket-qr-frame {
   width: 140px;
   height: 140px;
+  flex-shrink: 0;
   background: #ffffff;
   padding: 8px;
   border-radius: 12px;

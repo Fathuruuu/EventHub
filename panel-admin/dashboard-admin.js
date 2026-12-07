@@ -14,6 +14,8 @@
   var Icons = Router.Icons;
 
   var currentAdminTab = 'events'; // 'events' | 'refunds' | 'transactions'
+  var isAdminMenuOpen = false;
+  var isAdminSidebarCollapsed = false;
 
   function parseDateTime(str) {
     if (!str) {
@@ -37,6 +39,17 @@
     setAdminTab: function(tab) {
       if (Sound) Sound.playClick();
       currentAdminTab = tab;
+      isAdminMenuOpen = false;
+      EventHub.renderApp();
+    },
+
+    toggleAdminMenu: function() {
+      if (Sound) Sound.playClick();
+      if (window.innerWidth <= 768) {
+        isAdminMenuOpen = !isAdminMenuOpen;
+      } else {
+        isAdminSidebarCollapsed = !isAdminSidebarCollapsed;
+      }
       EventHub.renderApp();
     },
 
@@ -62,9 +75,14 @@
       var html = [
         '<div class="pos-wrapper view-animated">',
           // Left Sidebar
-          '<div class="pos-sidebar">',
+          '<div class="pos-sidebar' + (isAdminSidebarCollapsed ? ' is-collapsed' : '') + (isAdminMenuOpen ? '' : ' mobile-closed') + '">',
             '<div class="pos-nav-group">',
-              '<div style="font-size:0.7rem; color:#64748b; font-weight:800; text-transform:uppercase; padding:6px 12px; letter-spacing:0.5px">Admin Super Panel</div>',
+              '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 12px; margin-bottom:4px">',
+                '<span style="font-size:0.7rem; color:#64748b; font-weight:800; text-transform:uppercase; letter-spacing:0.5px">Admin Super Panel</span>',
+                '<button type="button" class="pos-hamburger-btn" style="padding:4px 7px" onclick="EventAdmin.toggleAdminMenu()" title="Tutup / Buka Menu Admin" aria-label="Menu Admin">',
+                  '<span class="pos-hamburger-lines"><span></span><span></span><span></span></span>',
+                '</button>',
+              '</div>',
               '<button class="pos-nav-item ' + (currentAdminTab === 'events' ? 'active' : '') + '" onclick="EventAdmin.setAdminTab(\'events\')">',
                 '<span>🎪</span> Seluruh Event Platform',
               '</button>',
@@ -125,9 +143,15 @@
             '</div>',
 
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px">',
-              '<div>',
-                '<h1 class="pos-page-title" style="margin-bottom:4px">Platform Control & Audit Desk</h1>',
-                '<div style="font-size:0.8rem; color:#64748b">Pusat kendali operasional, status server, dan proteksi platform.</div>',
+              '<div style="display:flex; align-items:center; gap:12px">',
+                '<button type="button" class="pos-hamburger-btn" onclick="EventAdmin.toggleAdminMenu()" title="Buka / Tutup Menu Admin" aria-label="Toggle Menu Admin">',
+                  '<span class="pos-hamburger-lines"><span></span><span></span><span></span></span>',
+                  '<span>Menu</span>',
+                '</button>',
+                '<div>',
+                  '<h1 class="pos-page-title" style="margin-bottom:4px">Platform Control & Audit Desk</h1>',
+                  '<div style="font-size:0.8rem; color:#64748b">Pusat kendali operasional, status server, dan proteksi platform.</div>',
+                '</div>',
               '</div>',
               '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">',
                 '<button class="btn-secondary" style="padding:7px 14px; font-size:0.8rem; display:inline-flex; align-items:center; gap:8px; border-color:' + (maint.active ? '#f59e0b' : 'rgba(255,255,255,0.15)') + '; background:' + (maint.active ? 'rgba(245,158,11,0.18)' : 'rgba(255,255,255,0.04)') + '; color:' + (maint.active ? '#fbbf24' : '#cbd5e1') + '; cursor:pointer; border-radius:8px" onclick="EventAdmin.openMaintenanceModal()" title="Buka pengaturan mode pemeliharaan sistem">',

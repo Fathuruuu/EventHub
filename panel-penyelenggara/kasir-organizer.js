@@ -14,6 +14,8 @@
   var Icons = Router.Icons;
 
   var currentActiveTab = 'charges'; // 'charges' | 'history' | 'refunds'
+  var isOrgMenuOpen = false;
+  var isOrgSidebarCollapsed = false;
 
   function parseDateTime(str) {
     if (!str) {
@@ -37,6 +39,17 @@
     setActiveTab: function(tab) {
       if (Sound) Sound.playClick();
       currentActiveTab = tab;
+      isOrgMenuOpen = false;
+      EventHub.renderApp();
+    },
+
+    toggleOrgMenu: function() {
+      if (Sound) Sound.playClick();
+      if (window.innerWidth <= 768) {
+        isOrgMenuOpen = !isOrgMenuOpen;
+      } else {
+        isOrgSidebarCollapsed = !isOrgSidebarCollapsed;
+      }
       EventHub.renderApp();
     },
 
@@ -87,9 +100,14 @@
       var html = [
         '<div class="pos-wrapper view-animated">',
           // Left POS Sidebar
-          '<div class="pos-sidebar">',
+          '<div class="pos-sidebar' + (isOrgSidebarCollapsed ? ' is-collapsed' : '') + (isOrgMenuOpen ? '' : ' mobile-closed') + '">',
             '<div class="pos-nav-group">',
-              '<div style="font-size:0.7rem; color:#64748b; font-weight:800; text-transform:uppercase; padding:6px 12px; letter-spacing:0.5px">POS Menu Kasir</div>',
+              '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 12px; margin-bottom:4px">',
+                '<span style="font-size:0.7rem; color:#64748b; font-weight:800; text-transform:uppercase; letter-spacing:0.5px">POS Menu Kasir</span>',
+                '<button type="button" class="pos-hamburger-btn" style="padding:4px 7px" onclick="EventOrganizer.toggleOrgMenu()" title="Tutup / Buka Menu Kasir" aria-label="Menu Kasir">',
+                  '<span class="pos-hamburger-lines"><span></span><span></span><span></span></span>',
+                '</button>',
+              '</div>',
               '<button class="pos-nav-item ' + (currentActiveTab === 'charges' ? 'active' : '') + '" onclick="EventOrganizer.setActiveTab(\'charges\')">',
                 '<span>📊</span> Dashboard Kasir',
               '</button>',
@@ -141,7 +159,13 @@
             '</div>',
 
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px">',
-              '<h1 class="pos-page-title" style="margin-bottom:0">POS Desk Kasir & Gate Scanner</h1>',
+              '<div style="display:flex; align-items:center; gap:12px">',
+                '<button type="button" class="pos-hamburger-btn" onclick="EventOrganizer.toggleOrgMenu()" title="Buka / Tutup Menu Kasir" aria-label="Toggle Menu Kasir">',
+                  '<span class="pos-hamburger-lines"><span></span><span></span><span></span></span>',
+                  '<span>Menu</span>',
+                '</button>',
+                '<h1 class="pos-page-title" style="margin-bottom:0">POS Desk Kasir & Gate Scanner</h1>',
+              '</div>',
               '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">',
                 '<span style="font-size:0.8rem; color:#64748b; font-weight:700">PILIH EVENT:</span>',
                 '<select class="filter-select" style="font-weight:700; padding:8px 14px" onchange="EventHub.switchOrganizerEvent(this.value)">'

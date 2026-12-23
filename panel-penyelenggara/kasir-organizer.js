@@ -116,7 +116,7 @@
                 '<span class="pos-nav-badge" style="background:#8b5cf6">' + myEvents.length + '</span>',
               '</button>',
               '<button class="pos-nav-item ' + (currentActiveTab === 'history' ? 'active' : '') + '" onclick="EventOrganizer.setActiveTab(\'history\')">',
-                '<span>🎟️</span> Riwayat Gate Check-in',
+                '<span>🎟️ </span> Riwayat Gate Check-in',
                 checkedInTickets.length ? '<span class="pos-nav-badge" style="background:#10b981">' + checkedInTickets.length + '</span>' : '',
               '</button>',
               '<button class="pos-nav-item ' + (currentActiveTab === 'refunds' ? 'active' : '') + '" onclick="EventOrganizer.setActiveTab(\'refunds\')">',

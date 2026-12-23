@@ -32,7 +32,8 @@
 
     // Modal State
     activeModal: null,
-    modalData: null
+    modalData: null,
+    mobileNavOpen: false
   };
 
   function formatRp(num) {
@@ -75,9 +76,24 @@
 
   function triggerPreloader(message, duration, onComplete) {
     var preloader = document.getElementById('app-preloader');
+    var statusEl = document.getElementById('preloader-status');
+    var barEl = document.getElementById('preloader-progress-bar');
     if (preloader) {
-      preloader.style.display = 'none';
-      preloader.classList.add('fade-out');
+      preloader.style.display = 'flex';
+      preloader.classList.remove('fade-out');
+      if (statusEl && message) statusEl.textContent = message;
+      if (barEl) {
+        barEl.style.width = '30%';
+        setTimeout(function() { barEl.style.width = '100%'; }, 60);
+      }
+      setTimeout(function() {
+        preloader.classList.add('fade-out');
+        setTimeout(function() {
+          preloader.style.display = 'none';
+          if (onComplete) onComplete();
+        }, 350);
+      }, duration || 650);
+      return;
     }
     if (onComplete) onComplete();
   }
@@ -147,6 +163,7 @@
 
     App.currentRoute = route;
     App.routeParam = param || null;
+    App.mobileNavOpen = false;
 
     EventHub.renderApp();
     window.scrollTo(0, 0);
@@ -187,7 +204,10 @@
             '</div>',
             '<span class="text">Event<span class="highlight">Hub</span>' + vipBadgeHtml + '</span>',
           '</button>',
-          '<nav class="main-nav">',
+          '<button type="button" class="mobile-nav-toggle" onclick="EventRouter.toggleMobileNav()" aria-label="Menu Navigasi" aria-expanded="' + (App.mobileNavOpen ? 'true' : 'false') + '" title="Buka Menu">',
+            '<span class="mobile-nav-lines"><span></span><span></span><span></span></span>',
+          '</button>',
+          '<nav class="main-nav ' + (App.mobileNavOpen ? 'mobile-open' : '') + '">',
             '<button class="nav-link ' + (App.currentRoute === 'home' || App.currentRoute === 'detail' ? 'active' : '') + '" onclick="EventHub.go(\'home\')">',
               Icons.search, ' ' + (window.EventI18n ? window.EventI18n.t('nav_explore', 'Jelajahi') : 'Jelajahi'),
             '</button>',
@@ -224,7 +244,7 @@
     if (isPenyelenggara) {
       html.push(
         '<button class="nav-link ' + (App.currentRoute === 'organizer' ? 'active' : '') + '" onclick="EventHub.go(\'organizer\')">',
-          Icons.scan, ' Penyelenggara',
+          Icons.scan, ' ' + (window.EventI18n ? window.EventI18n.t('nav_organizer', 'Penyelenggara') : 'Penyelenggara'),
           pendingRefundCount ? '<span class="nav-badge" style="background:#f59e0b">' + pendingRefundCount + '</span>' : '',
         '</button>'
       );
@@ -234,7 +254,7 @@
     if (isSuperAdmin) {
       html.push(
         '<button class="nav-link ' + (App.currentRoute === 'admin' ? 'active' : '') + '" onclick="EventHub.go(\'admin\')">',
-          '<span>🛡️</span> Admin',
+          '<span>🛡️</span> ' + (window.EventI18n ? window.EventI18n.t('nav_admin', 'Admin') : 'Admin'),
         '</button>'
       );
     }
@@ -244,12 +264,12 @@
           '<div class="header-actions">',
             (!EventHub.isAppInstalled() ? (
               '<button type="button" class="btn-pwa-install" id="header-pwa-install-btn" onclick="EventHub.promptInstallApp()" title="Pasang Aplikasi EventHub di Perangkat">' +
-                '<span>📲</span> <span class="hide-on-compact">Pasang App</span>' +
+                '<span>📲</span> <span class="hide-on-compact">' + (window.EventI18n ? window.EventI18n.t('nav_install_app', 'Pasang App') : 'Pasang App') + '</span>' +
               '</button>'
             ) : ''),
             (window.EventI18n ? window.EventI18n.renderLanguageSwitcher() : ''),
             '<button class="btn-secondary" style="padding:6px 12px; font-size:0.8rem; border-color:rgba(255,255,255,0.15); display:inline-flex; align-items:center; gap:5px" onclick="EventHub.openFeedbackModal()" title="Kirim Feedback">',
-              '<span>⭐</span> <span class="hide-on-compact">Feedback</span>',
+              '<span>⭐</span> <span class="hide-on-compact">' + (window.EventI18n ? window.EventI18n.t('nav_feedback', 'Ulasan') : 'Ulasan') + '</span>',
             '</button>'
           );
     if (user) {
@@ -295,26 +315,28 @@
 
     var qrSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><rect x="7" y="7" width="10" height="10" rx="1.5"></rect></svg>';
 
+    var t = function(k, d) { return window.EventI18n ? window.EventI18n.t(k, d) : d; };
+
     var html = [
       '<div class="app-bottom-bar">',
         '<div class="bottom-bar-inner">',
           // Item 1: Jelajahi
           '<button class="bottom-bar-item ' + (App.currentRoute === 'home' || App.currentRoute === 'detail' ? 'active' : '') + '" onclick="EventHub.go(\'home\')">',
             '<span class="item-icon">🎪</span>',
-            '<span>Jelajahi</span>',
+            '<span>' + t('nav_explore', 'Jelajahi') + '</span>',
           '</button>',
 
           // Item 2: Fast-Track VIP
           '<button class="bottom-bar-item ' + (App.currentRoute === 'fasttrack' ? 'active' : '') + '" onclick="EventHub.go(\'fasttrack\')">',
             '<span class="item-icon">⚡</span>',
-            '<span>Fast-Track</span>',
+            '<span>' + t('nav_fasttrack', 'Fast-Track') + '</span>',
           '</button>',
 
           // CENTER ITEM: The Elevated Hero Scan Button (DI TENGAH-TENGAH)
           '<div class="center-scan-wrapper">',
             '<button class="btn-center-scan" onclick="EventHub.openQuickScanModal()" aria-label="Scan Tiket" title="Scan QR Tiket Acara">',
               qrSvg,
-              '<span>SCAN</span>',
+              '<span>' + t('nav_scan', 'SCAN') + '</span>',
             '</button>',
           '</div>',
 
@@ -322,17 +344,17 @@
           (isPenyelenggara ? (
             '<button class="bottom-bar-item ' + (App.currentRoute === 'organizer' ? 'active' : '') + '" onclick="EventHub.go(\'organizer\')">' +
               '<span class="item-icon">🏢</span>' +
-              '<span>Kasir POS</span>' +
+              '<span>' + t('nav_pos', 'Kasir POS') + '</span>' +
             '</button>'
           ) : isSuperAdmin ? (
             '<button class="bottom-bar-item ' + (App.currentRoute === 'admin' ? 'active' : '') + '" onclick="EventHub.go(\'admin\')">' +
               '<span class="item-icon">🛡️</span>' +
-              '<span>Admin</span>' +
+              '<span>' + t('nav_admin', 'Admin') + '</span>' +
             '</button>'
           ) : (
             '<button class="bottom-bar-item ' + (App.currentRoute === 'tickets' ? 'active' : '') + '" onclick="EventHub.go(\'tickets\')">' +
               '<span class="item-icon">🎟️</span>' +
-              '<span>Tiket Saya</span>' +
+              '<span>' + t('nav_tickets', 'Tiket Saya') + '</span>' +
             '</button>'
           )),
 
@@ -340,12 +362,12 @@
           (user ? (
             '<button class="bottom-bar-item ' + (App.currentRoute === 'profile' ? 'active' : '') + '" onclick="EventHub.go(\'profile\')">' +
               '<span class="item-icon">👤</span>' +
-              '<span>Akun</span>' +
+              '<span>' + t('nav_account', 'Akun') + '</span>' +
             '</button>'
           ) : (
             '<button class="bottom-bar-item" onclick="EventHub.openAuthModal(\'login\')">' +
               '<span class="item-icon">🔑</span>' +
-              '<span>Masuk</span>' +
+              '<span>' + t('nav_login', 'Masuk') + '</span>' +
             '</button>'
           )),
         '</div>',
@@ -355,11 +377,19 @@
     return html.join('');
   }
 
+  function toggleMobileNav() {
+    if (Sound) Sound.playClick();
+    App.mobileNavOpen = !App.mobileNavOpen;
+    var headerEl = document.getElementById('app-header-container');
+    if (headerEl) headerEl.innerHTML = renderHeader();
+  }
+
   window.EventApp = App;
   window.EventRouter = {
     navigate: navigate,
     renderHeader: renderHeader,
     renderBottomBar: renderBottomBar,
+    toggleMobileNav: toggleMobileNav,
     triggerPreloader: triggerPreloader,
     formatRp: formatRp,
     showToast: showToast,

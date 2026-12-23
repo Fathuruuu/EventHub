@@ -79,6 +79,7 @@
       });
 
       var billingCycle = currentBillingCycle;
+      var t = function(k, d) { return window.EventI18n ? window.EventI18n.t(k, d) : d; };
 
       var html = [
         '<div class="shadcn-pricing-container view-animated">',
@@ -86,13 +87,13 @@
           // Top Header (Typography matching reference image)
           '<div class="shadcn-header">',
             '<div class="hero-badge-pill" style="margin-bottom:14px">',
-              '<span class="radar-ping"></span> JALUR EKSPRES PRIORITAS GATE MASUK ACARA',
+              '<span class="radar-ping"></span> ' + t('pricing_pill', 'JALUR EKSPRES PRIORITAS GATE MASUK ACARA'),
             '</div>',
             '<h1 class="shadcn-title-top">',
-              'shadcn <span class="gradient-text">Pricing Pages</span>',
+              t('pricing_title_1', 'Fast-Track') + ' <span class="gradient-text">' + t('pricing_title_2', 'VIP Membership') + '</span>',
             '</h1>',
             '<p class="shadcn-title-sub">',
-              'Nikmati akses kilat Fast-Track VIP langsung masuk tanpa antre di seluruh konser & festival pilihan. Buka jalur gerbang ekspres prioritas, diskon tiket otomatis hingga 15%, bebas biaya platform, serta badge level VIP eksklusif di samping nama dan e-tiket Anda.',
+              t('pricing_sub', 'Nikmati akses kilat Fast-Track VIP langsung masuk tanpa antre di seluruh konser & festival pilihan. Buka jalur gerbang ekspres prioritas, diskon tiket otomatis hingga 15%, bebas biaya platform, serta badge level VIP eksklusif di samping nama dan e-tiket Anda.'),
             '</p>'
       ];
 
@@ -101,7 +102,7 @@
         html.push(
           '<div style="text-align:center; margin-top:16px">',
             '<button class="btn-primary" style="width:auto; padding:9px 24px; font-size:0.85rem; background:linear-gradient(135deg, #10b981, #059669); border:none; box-shadow:0 0 20px rgba(16,185,129,0.4)" onclick="EventHub.openEditMembershipModal(\'gold\')">',
-              '✏️ Kelola & Ubah Harga Subscription (Mode Super Admin)',
+              t('btn_admin_edit_pricing', '✏️ Kelola & Ubah Harga Langganan (Mode Super Admin)'),
             '</button>',
           '</div>'
         );
@@ -114,10 +115,10 @@
         '<div class="billing-toggle-wrapper">',
           '<div class="billing-toggle-box">',
             '<button type="button" class="billing-toggle-btn ' + (billingCycle === '1bulan' ? 'active' : '') + '" onclick="EventFastTrack.setBillingCycle(\'1bulan\')">',
-              '<span>📅</span> 1 Bulan (Bulanan)',
+              '<span>📅</span> ' + t('billing_1m', '1 Bulan (Bulanan)'),
             '</button>',
             '<button type="button" class="billing-toggle-btn ' + (billingCycle === '1tahun' ? 'active' : '') + '" onclick="EventFastTrack.setBillingCycle(\'1tahun\')">',
-              '<span>🌟</span> 1 Tahun (Tahunan) <span class="save-pill">Hemat 2 Bulan (~20%)</span>',
+              '<span>🌟</span> ' + t('billing_1y', '1 Tahun (Tahunan)') + ' <span class="save-pill">' + t('billing_save', 'Hemat 2 Bulan (~20%)') + '</span>',
             '</button>',
           '</div>',
         '</div>'
@@ -182,8 +183,8 @@
         html.push(
           '<div class="shadcn-card ' + (plan.isFeatured ? 'featured-pro' : '') + '">',
             // Floating "Popular" Pill & Diagonal Ribbon for Pro
-            plan.isFeatured ? '<div class="shadcn-popular-pill">Popular</div>' : '',
-            plan.isFeatured ? '<div class="shadcn-ribbon">Popular</div>' : '',
+            plan.isFeatured ? '<div class="shadcn-popular-pill">' + t('pricing_popular_badge', 'Populer') + '</div>' : '',
+            plan.isFeatured ? '<div class="shadcn-ribbon">' + t('pricing_popular_badge', 'Populer') + '</div>' : '',
 
             '<div>',
               // Top Row: Title + Icon
@@ -216,20 +217,21 @@
             '<div>',
               (function() {
                 var isThisCurrent = isCurrent && !currentSub.isExpired && (currentSub.durationKey === billingCycle || (!currentSub.durationKey && billingCycle === '1bulan'));
+                var durLabel = (billingCycle === '1tahun') ? t('billing_1y_short', '1 Tahun') : t('billing_1m_short', '1 Bulan');
                 if (isThisCurrent) {
-                  return '<button class="shadcn-btn shadcn-btn-secondary" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.3)" disabled>✓ Paket ' + (billingCycle === '1tahun' ? '1 Tahun' : '1 Bulan') + ' Aktif</button>';
+                  return '<button class="shadcn-btn shadcn-btn-secondary" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.3)" disabled>' + t('btn_plan_active', '✓ Paket Aktif') + ' (' + durLabel + ')</button>';
                 }
-                return '<button class="shadcn-btn ' + (plan.isFeatured ? 'shadcn-btn-primary' : 'shadcn-btn-secondary') + '" onclick="EventFastTrack.subscribe(\'' + plan.id + '\', \'' + billingCycle + '\')">Pilih Paket (' + (billingCycle === '1tahun' ? '1 Tahun' : '1 Bulan') + ')</button>';
+                return '<button class="shadcn-btn ' + (plan.isFeatured ? 'shadcn-btn-primary' : 'shadcn-btn-secondary') + '" onclick="EventFastTrack.subscribe(\'' + plan.id + '\', \'' + billingCycle + '\')">' + t('btn_choose_plan', 'Pilih Paket') + ' (' + durLabel + ')</button>';
               })(),
 
               // HANYA ADMIN YANG DAPAT MELIHAT TOMBOL EDIT HARGA PER KARTU
               (isSuperAdmin ? (
-                '<button class="btn-secondary" style="width:100%; margin-top:10px; padding:7px 12px; font-size:0.78rem; border-color:rgba(168,85,247,0.4); color:#c084fc" onclick="EventHub.openEditMembershipModal(\'' + plan.id + '\')">✏️ Edit Harga & Fitur</button>'
+                '<button class="btn-secondary" style="width:100%; margin-top:10px; padding:7px 12px; font-size:0.78rem; border-color:rgba(168,85,247,0.4); color:#c084fc" onclick="EventHub.openEditMembershipModal(\'' + plan.id + '\')">' + t('btn_edit_plan_card', '✏️ Edit Harga & Fitur') + '</button>'
               ) : ''),
 
               '<div class="shadcn-price-section">',
-                '<div class="shadcn-price-val">' + formatRp((billingCycle === '1tahun') ? (plan.priceYearly || plan.price * 10) : plan.price) + '<span class="shadcn-price-unit">' + ((billingCycle === '1tahun') ? '/tahun' : '/bulan') + '</span></div>',
-                '<div class="shadcn-price-sub">' + ((billingCycle === '1tahun') ? '(setara ' + formatRp(Math.round((plan.priceYearly || plan.price * 10) / 12)) + '/bulan • Hemat 2 bulan)' : '(ditagih setiap 1 bulan)') + '</div>',
+                '<div class="shadcn-price-val">' + formatRp((billingCycle === '1tahun') ? (plan.priceYearly || plan.price * 10) : plan.price) + '<span class="shadcn-price-unit">' + ((billingCycle === '1tahun') ? t('pricing_per_year', '/tahun') : t('pricing_per_month', '/bulan')) + '</span></div>',
+                '<div class="shadcn-price-sub">' + ((billingCycle === '1tahun') ? ('(' + formatRp(Math.round((plan.priceYearly || plan.price * 10) / 12)) + t('pricing_per_month', '/bulan') + ' • ' + t('billing_save', 'Hemat 2 Bulan') + ')') : t('pricing_billed_monthly', '(ditagih bulanan)')) + '</div>',
               '</div>',
             '</div>',
           '</div>'
@@ -241,7 +243,7 @@
       // Bottom Tagline matching the reference image footer
       html.push(
         '<div class="shadcn-footer-tagline">',
-          'Start your 14-day free trial. No credit card required. Akses jalur gate instan aktif seketika.',
+          t('pricing_footer', 'Uji coba gratis 14 hari. Tanpa kartu kredit. Akses jalur gate instan aktif seketika.'),
         '</div>'
       );
 

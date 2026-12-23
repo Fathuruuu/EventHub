@@ -12,7 +12,72 @@
   var Icons = Router.Icons;
   var formatRp = Router.formatRp;
 
+  var currentHeroSlide = 0;
+  var heroSliderTimer = null;
+  var heroTouchStartX = 0;
+
+  function applyHeroSlide(index, total) {
+    var track = document.getElementById('hero-slider-track');
+    if (!track || !total) return;
+    currentHeroSlide = ((index % total) + total) % total;
+    track.style.transform = 'translateX(-' + (currentHeroSlide * 100) + '%)';
+
+    var slides = track.querySelectorAll('.hero-slide');
+    for (var i = 0; i < slides.length; i++) {
+      slides[i].classList.toggle('is-active', i === currentHeroSlide);
+    }
+    var dots = document.querySelectorAll('#hero-slider-dots .hero-slider-dot');
+    for (var j = 0; j < dots.length; j++) {
+      dots[j].classList.toggle('active', j === currentHeroSlide);
+    }
+  }
+
+  function startHeroAutoSlide(total) {
+    if (heroSliderTimer) {
+      clearInterval(heroSliderTimer);
+      heroSliderTimer = null;
+    }
+    if (!total || total <= 1) return;
+    heroSliderTimer = setInterval(function() {
+      if (!document.getElementById('hero-slider-track')) {
+        clearInterval(heroSliderTimer);
+        heroSliderTimer = null;
+        return;
+      }
+      applyHeroSlide(currentHeroSlide + 1, total);
+    }, 5000);
+  }
+
   var ParticipantModule = {
+    goToHeroSlide: function(idx, total) {
+      applyHeroSlide(idx, total);
+      startHeroAutoSlide(total);
+    },
+    nextHeroSlide: function(delta, total) {
+      applyHeroSlide(currentHeroSlide + delta, total);
+      startHeroAutoSlide(total);
+    },
+    pauseHeroSlide: function() {
+      if (heroSliderTimer) {
+        clearInterval(heroSliderTimer);
+        heroSliderTimer = null;
+      }
+    },
+    resumeHeroSlide: function(total) {
+      startHeroAutoSlide(total);
+    },
+    handleHeroTouchStart: function(e) {
+      if (e && e.touches && e.touches[0]) {
+        heroTouchStartX = e.touches[0].clientX;
+      }
+    },
+    handleHeroTouchEnd: function(e, total) {
+      if (!e || !e.changedTouches || !e.changedTouches[0]) return;
+      var diff = heroTouchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) {
+        ParticipantModule.nextHeroSlide(diff > 0 ? 1 : -1, total);
+      }
+    },
     renderHomeView: function() {
       var user = Store.getCurrentUser();
       var events = Store.getEvents();
@@ -44,9 +109,62 @@
       var currUser = Store.getCurrentUser();
       var isAdminUser = currUser && currUser.role === 'superadmin';
 
+      var catLabels = {
+        'Semua': t('cat_all', 'Semua'),
+        'Musik': t('cat_music', 'Musik'),
+        'Teknologi': t('cat_tech', 'Teknologi'),
+        'Gaming': t('cat_gaming', 'Gaming'),
+        'Workshop': t('cat_workshop', 'Workshop')
+      };
+
+      var currentLang = window.EventI18n ? window.EventI18n.getLanguage() : 'id';
+      var isDefaultHero = !hero.badgeText ||
+        hero.badgeText === 'Platform Tiket & Event Terpercaya #1 di Indonesia' ||
+        hero.title1 === 'Tiket Resmi, Akses Cepat,';
+      var useTranslatedHero = currentLang !== 'id' && isDefaultHero;
+      var featuredEvents = events.slice(0, 3);
+      var slides = [
+        {
+          type: 'main',
+          pill: useTranslatedHero ? t('hero_pill', hero.badgeText) : (hero.badgeText || t('hero_pill', 'Platform Tiket & Event Terpercaya #1 di Indonesia')),
+          title1: useTranslatedHero ? t('hero_title_1', hero.title1) : (hero.title1 || t('hero_title_1', 'Tiket Resmi, Akses Cepat,')),
+          title2: useTranslatedHero ? t('hero_title_2', hero.title2) : (hero.title2 || t('hero_title_2', 'Tanpa Biaya Tersembunyi.')),
+          desc: useTranslatedHero ? t('hero_sub', hero.description) : (hero.description || t('hero_sub', 'Rasakan getaran panggung spektakuler, gemuruh sorak penonton, dan momen magis konser impian Anda!')),
+          gradient: 'linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.25))'
+        }
+      ];
+
+      featuredEvents.forEach(function(ev) {
+        var minP = Math.min.apply(null, ev.tiers.map(function(tr){ return tr.price; }));
+        slides.push({
+          type: 'event',
+          eventId: ev.id,
+          pill: (catLabels[ev.category] || ev.category) + ' • ' + ev.date,
+          title1: ev.title,
+          title2: formatRp(minP),
+          desc: '📍 ' + ev.venue + ', ' + ev.city + ' — ' + ev.organizerName,
+          gradient: ev.gradient
+        });
+      });
+
+      if (slides.length === 1) {
+        slides.push({
+          type: 'promo',
+          route: 'fasttrack',
+          pill: t('pricing_pill', 'JALUR EKSPRES PRIORITAS GATE MASUK ACARA'),
+          title1: t('pricing_title_1', 'Fast-Track'),
+          title2: t('pricing_title_2', 'VIP Membership'),
+          desc: t('pricing_sub', 'Nikmati akses kilat Fast-Track VIP langsung masuk tanpa antre, diskon otomatis hingga 15%, serta badge VIP eksklusif.'),
+          gradient: 'linear-gradient(135deg, rgba(245,158,11,0.35), rgba(236,72,153,0.3))'
+        });
+      }
+
+      if (currentHeroSlide >= slides.length) currentHeroSlide = 0;
+      var totalSlides = slides.length;
+
       var html = [
         '<div class="view-animated">',
-          '<div class="hero-card">',
+          '<div class="hero-card hero-slider-card" onmouseenter="EventParticipant.pauseHeroSlide()" onmouseleave="EventParticipant.resumeHeroSlide(' + totalSlides + ')" ontouchstart="EventParticipant.handleHeroTouchStart(event)" ontouchend="EventParticipant.handleHeroTouchEnd(event, ' + totalSlides + ')">',
             (hero.showVideo && hero.videoUrl ? (
               '<div class="hero-video-bg-wrap">' +
                 '<video class="hero-video-bg" autoplay loop muted playsinline poster="' + (hero.videoPoster || '') + '">' +
@@ -65,30 +183,52 @@
             ) : ''),
 
             '<div class="hero-glow-back"></div>',
+            '<div class="hero-slider-viewport">',
+              '<div id="hero-slider-track" class="hero-slider-track" style="transform:translateX(-' + (currentHeroSlide * 100) + '%)">'
+      ];
+
+      slides.forEach(function(sl, idx) {
+        html.push(
+          '<div class="hero-slide ' + (idx === currentHeroSlide ? 'is-active' : '') + '">',
+            '<div class="hero-slide-bg" style="background:' + sl.gradient + '"></div>',
             '<div class="hero-content">',
               '<div class="hero-badge-pill">',
-                '<span class="radar-ping"></span> ' + (hero.badgeText || t('hero_pill', 'Platform Tiket & Event Terpercaya #1 di Indonesia')),
+                '<span class="radar-ping"></span> ' + sl.pill,
               '</div>',
-              '<h1 class="hero-title">' + (hero.title1 || t('hero_title_1', 'Tiket Resmi, Akses Cepat,')) + ' <span class="gradient-text">' + (hero.title2 || t('hero_title_2', 'Tanpa Biaya Tersembunyi.')) + '</span></h1>',
-              '<p class="hero-subtitle">' + (hero.description || t('hero_sub', 'Rasakan getaran panggung spektakuler, gemuruh sorak penonton, dan momen magis konser impian Anda! Dapatkan tiket resmi festival musik, turnamen esports bergengsi, dan konferensi akbar nasional dengan garansi kode QR instan, keamanan berlapis, serta kemudahan refund terpercaya.')) + '</p>',
-              '<div class="hero-stats-row">',
-                '<div class="hero-stat-item">',
-                  '<b>' + events.length + '</b>',
-                  '<span>' + t('stat_active_events', 'Event Aktif') + '</span>',
-                '</div>',
-                '<div class="hero-stat-item">',
-                  '<b>' + totalTicketsCount.toLocaleString('id-ID') + '</b>',
-                  '<span>' + t('stat_sold_tickets', 'Tiket Terjual') + '</span>',
-                '</div>',
-                '<div class="hero-stat-item">',
-                  '<b>100%</b>',
-                  '<span>' + t('stat_qr_guarantee', 'Garansi QR Valid') + '</span>',
-                '</div>',
-                '<div class="hero-stat-item">',
-                  '<b>24/7</b>',
-                  '<span>' + t('stat_refund_system', 'Sistem Refund') + '</span>',
-                '</div>',
+              '<h1 class="hero-title">' + sl.title1 + ' <span class="gradient-text">' + sl.title2 + '</span></h1>',
+              '<p class="hero-subtitle">' + sl.desc + '</p>',
+              (sl.type === 'main' ? (
+                '<div class="hero-stats-row">' +
+                  '<div class="hero-stat-item"><b>' + events.length + '</b><span>' + t('stat_active_events', 'Event Aktif') + '</span></div>' +
+                  '<div class="hero-stat-item"><b>' + totalTicketsCount.toLocaleString('id-ID') + '</b><span>' + t('stat_sold_tickets', 'Tiket Terjual') + '</span></div>' +
+                  '<div class="hero-stat-item"><b>100%</b><span>' + t('stat_qr_guarantee', 'Garansi QR Valid') + '</span></div>' +
+                  '<div class="hero-stat-item"><b>24/7</b><span>' + t('stat_refund_system', 'Sistem Refund') + '</span></div>' +
+                '</div>'
+              ) : sl.type === 'event' ? (
+                '<button type="button" class="btn-primary" style="width:auto; padding:10px 22px" onclick="EventHub.go(\'detail\', \'' + sl.eventId + '\')">' +
+                  t('choose_ticket', 'Pilih Tiket →') +
+                '</button>'
+              ) : (
+                '<button type="button" class="btn-primary" style="width:auto; padding:10px 22px" onclick="EventHub.go(\'' + sl.route + '\')">' +
+                  t('nav_fasttrack', 'Fast-Track VIP') + ' →' +
+                '</button>'
+              )),
+            '</div>',
+          '</div>'
+        );
+      });
+
+      html.push(
               '</div>',
+              (totalSlides > 1 ? (
+                '<button type="button" class="hero-slide-nav prev" onclick="EventParticipant.nextHeroSlide(-1, ' + totalSlides + ')" aria-label="Slide Sebelumnya">‹</button>' +
+                '<button type="button" class="hero-slide-nav next" onclick="EventParticipant.nextHeroSlide(1, ' + totalSlides + ')" aria-label="Slide Berikutnya">›</button>' +
+                '<div id="hero-slider-dots" class="hero-slider-dots">' +
+                  slides.map(function(_, idx) {
+                    return '<button type="button" class="hero-slider-dot ' + (idx === currentHeroSlide ? 'active' : '') + '" onclick="EventParticipant.goToHeroSlide(' + idx + ', ' + totalSlides + ')" aria-label="Slide ' + (idx + 1) + '"></button>';
+                  }).join('') +
+                '</div>'
+              ) : ''),
             '</div>',
           '</div>',
 
@@ -99,16 +239,16 @@
                 '<input type="text" placeholder="' + t('search_placeholder', 'Cari nama konser, turnamen, kota, atau penyelenggara...') + '" value="' + (App.searchQuery || '') + '" oninput="EventHub.handleSearch(this.value)">',
               '</div>',
               '<select class="filter-select" onchange="EventHub.handlePriceFilter(this.value)">',
-                '<option value="">Semua Kisaran Harga</option>',
-                '<option value="75000" ' + (App.maxPrice === '75000' ? 'selected' : '') + '>Di bawah Rp 75.000</option>',
-                '<option value="150000" ' + (App.maxPrice === '150000' ? 'selected' : '') + '>Di bawah Rp 150.000</option>',
-                '<option value="300000" ' + (App.maxPrice === '300000' ? 'selected' : '') + '>Di bawah Rp 300.000</option>',
+                '<option value="">' + t('price_all', 'Semua Kisaran Harga') + '</option>',
+                '<option value="75000" ' + (App.maxPrice === '75000' ? 'selected' : '') + '>' + t('price_under_75k', 'Di bawah Rp 75.000') + '</option>',
+                '<option value="150000" ' + (App.maxPrice === '150000' ? 'selected' : '') + '>' + t('price_under_150k', 'Di bawah Rp 150.000') + '</option>',
+                '<option value="300000" ' + (App.maxPrice === '300000' ? 'selected' : '') + '>' + t('price_under_300k', 'Di bawah Rp 300.000') + '</option>',
               '</select>',
             '</div>',
 
             '<div class="filter-bottom-row">',
               '<div class="category-pills">'
-      ];
+      );
 
       var catLabels = {
         'Semua': t('cat_all', 'Semua'),
@@ -131,11 +271,11 @@
       html.push(
               '</div>',
               '<div class="layout-toggle-group" role="group" aria-label="Pilih Mode Tampilan">',
-                '<button type="button" class="layout-toggle-btn ' + (!isListLayout ? 'active' : '') + '" onclick="EventHub.setLayoutMode(\'grid\')" title="Tampilan Grid">',
-                  '<span>⊞</span> Grid',
+                '<button type="button" class="layout-toggle-btn ' + (!isListLayout ? 'active' : '') + '" onclick="EventHub.setLayoutMode(\'grid\')" title="' + t('layout_grid', 'Grid') + '">',
+                  '<span>⊞</span> ' + t('layout_grid', 'Grid'),
                 '</button>',
-                '<button type="button" class="layout-toggle-btn ' + (isListLayout ? 'active' : '') + '" onclick="EventHub.setLayoutMode(\'list\')" title="Tampilan List">',
-                  '<span>☰</span> List',
+                '<button type="button" class="layout-toggle-btn ' + (isListLayout ? 'active' : '') + '" onclick="EventHub.setLayoutMode(\'list\')" title="' + t('layout_list', 'List') + '">',
+                  '<span>☰</span> ' + t('layout_list', 'List'),
                 '</button>',
               '</div>',
             '</div>',
@@ -180,9 +320,9 @@
         html.push(
           '<div style="grid-column:1/-1; text-align:center; padding:60px 20px; background:var(--bg-surface); border-radius:var(--radius-xl); border:1px solid var(--border-glass)">',
             '<div style="font-size:3rem; margin-bottom:12px">🔍</div>',
-            '<h3 style="font-size:1.3rem; font-weight:800; margin-bottom:8px">Tidak Ada Event Ditemukan</h3>',
-            '<p style="color:var(--text-muted); margin-bottom:18px">Coba ubah kata kunci pencarian atau bersihkan filter harga dan kategori.</p>',
-            '<button class="btn-secondary" onclick="EventHub.resetFilters()">Reset Semua Filter</button>',
+            '<h3 style="font-size:1.3rem; font-weight:800; margin-bottom:8px">' + t('no_events_found', 'Tidak Ada Event Ditemukan') + '</h3>',
+            '<p style="color:var(--text-muted); margin-bottom:18px">' + t('no_events_found_desc', 'Coba ubah kata kunci pencarian atau bersihkan filter harga dan kategori.') + '</p>',
+            '<button class="btn-secondary" onclick="EventHub.resetFilters()">' + t('reset_filters', 'Reset Semua Filter') + '</button>',
           '</div>'
         );
       } else {
@@ -226,7 +366,7 @@
 
                 '<div>',
                   '<div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-dim); margin-bottom:4px">',
-                    '<span>Terjual ' + totalSold + ' / ' + totalQuota + '</span>',
+                    '<span>' + t('sold_label', 'Terjual') + ' ' + totalSold + ' / ' + totalQuota + '</span>',
                     '<span style="font-weight:700; color:#a5b4fc">' + pctSold + '%</span>',
                   '</div>',
                   '<div class="event-quota-bar">',
@@ -235,10 +375,10 @@
 
                   '<div class="event-price-footer">',
                     '<div>',
-                      '<div class="label">Mulai dari</div>',
+                      '<div class="label">' + t('starts_from', 'Mulai dari') + '</div>',
                       '<div class="val">' + formatRp(minPrice) + '</div>',
                     '</div>',
-                    '<span class="btn-book-sm">Pilih Tiket →</span>',
+                    '<span class="btn-book-sm">' + t('choose_ticket', 'Pilih Tiket →') + '</span>',
                   '</div>',
                 '</div>',
               '</div>',
@@ -251,6 +391,10 @@
           '</div>',
         '</div>'
       );
+
+      setTimeout(function() {
+        startHeroAutoSlide(totalSlides);
+      }, 0);
 
       return html.join('');
     },
@@ -778,7 +922,7 @@
 
                 '<div>',
                   '<div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-dim); margin-bottom:4px">',
-                    '<span>Terjual ' + totalSold + ' / ' + totalQuota + '</span>',
+                    '<span>' + t('sold_label', 'Terjual') + ' ' + totalSold + ' / ' + totalQuota + '</span>',
                     '<span style="font-weight:700; color:#a5b4fc">' + pctSold + '%</span>',
                   '</div>',
                   '<div class="event-quota-bar">',
@@ -787,10 +931,10 @@
 
                   '<div class="event-price-footer">',
                     '<div>',
-                      '<div class="label">Mulai dari</div>',
+                      '<div class="label">' + t('starts_from', 'Mulai dari') + '</div>',
                       '<div class="val">' + formatRp(minPrice) + '</div>',
                     '</div>',
-                    '<span class="btn-book-sm">Pilih Tiket →</span>',
+                    '<span class="btn-book-sm">' + t('choose_ticket', 'Pilih Tiket →') + '</span>',
                   '</div>',
                 '</div>',
               '</div>',

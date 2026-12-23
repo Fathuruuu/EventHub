@@ -230,6 +230,42 @@ nav.main-nav::-webkit-scrollbar {
   display: none;
 }
 
+.mobile-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mobile-nav-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.mobile-nav-lines {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+}
+
+.mobile-nav-lines span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
 .nav-link {
   background: none;
   border: none;
@@ -380,15 +416,45 @@ main#app-root {
   }
 }
 
+@media (max-width: 768px) {
+  .header-container {
+    position: relative;
+  }
+  .mobile-nav-toggle {
+    display: inline-flex;
+  }
+  nav.main-nav {
+    display: none;
+  }
+  nav.main-nav.mobile-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    padding: 10px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    z-index: 1000;
+  }
+  nav.main-nav.mobile-open .nav-link {
+    width: 100%;
+    justify-content: flex-start;
+    height: 40px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+}
+
 @media (max-width: 640px) {
   .header-container { padding: 8px 12px; gap: 8px; }
   .brand-logo span.text { display: none; }
   .user-info-text { display: none; }
-  nav.main-nav {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-  }
   .brand-icon-box,
   .user-avatar-sm,
   .meta-icon-box {
